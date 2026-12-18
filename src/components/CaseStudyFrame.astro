@@ -12,8 +12,10 @@ interface Props {
   actions: Action[];
   toc: { slug: string; text: string }[];
   crumb: string;
+  /** false for hand-built pages that use numbered <section> blocks instead of Markdown. */
+  prose?: boolean;
 }
-const { eyebrow, title, intro, meta, metrics = [], actions, toc, crumb } = Astro.props;
+const { eyebrow, title, intro, meta, metrics = [], actions, toc, crumb, prose = true } = Astro.props;
 const external = (href: string) => href.startsWith('http');
 ---
 <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -69,7 +71,7 @@ const external = (href: string) => href.startsWith('http');
       </details>
     )}
   </aside>
-  <article class="article prose">
+  <article class={prose ? 'article prose' : 'article'}>
     <slot />
   </article>
 </div>
