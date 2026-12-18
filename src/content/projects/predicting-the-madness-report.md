@@ -235,13 +235,13 @@ All game outcomes were manually sourced from NCAA.com and entered in Section 8 o
 
 | Round | Correct | Total | Accuracy |
 |-------|---------|-------|----------|
-| Round of 64 | 23 | 28 | 82.1% |
+| Round of 64 | 27 | 32 | 84.4% |
 | Round of 32 | 12 | 16 | 75.0% |
 | Sweet 16 | 5 | 8 | 62.5% |
 | Elite Eight | 3 | 4 | 75.0% |
 | Final Four | 2 | 2 | 100.0% |
 | Championship | 1 | 1 | 100.0% |
-| **Main Bracket Total** | **46** | **59** | **78.0%** |
+| **Main Bracket Total** | **50** | **63** | **79.4%** |
 
 *Note: The First Four (play-in games) are excluded from main bracket accuracy — those games match teams of identical seed, so the model has no meaningful differential signal and coin-flip accuracy is expected.*
 

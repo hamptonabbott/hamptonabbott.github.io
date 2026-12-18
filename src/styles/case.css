@@ -144,3 +144,6 @@ tfoot th,tfoot td { border-block:1px solid var(--strong); color:var(--green); fo
   .metric .value { font-size:32px; }
   th,td { padding-inline:7px; }
 }
+
+/* Breathing room between the metric strip and the body when there is no executive summary. */
+.metric-strip + .prose-layout { margin-top:48px; }

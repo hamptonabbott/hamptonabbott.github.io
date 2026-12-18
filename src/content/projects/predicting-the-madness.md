@@ -6,7 +6,7 @@ thumbnail: /assets/images/march-madness/thumbnail.jpg
 image: /assets/images/march-madness/og-wide.jpg
 thumbnail_alt: "An infographic illustration depicting NCAA March Madness basketball analytics and predictive data modeling with various charts and graphs."
 nav_exclude: true
-description: "Machine-learning NCAA bracket model: engineered team stats, four-model comparison, and 78% accuracy (46 of 59 games) on the unseen 2026 tournament."
+description: "Machine-learning NCAA bracket model: engineered team stats, four-model comparison, and 79% accuracy (50 of 63 games) on the unseen 2026 tournament."
 date: 2026-04-02
 ---
 Every March, 68 college basketball teams enter a tournament and millions of people fill out brackets convinced they've figured it out. Most of them haven't. Even the most informed fans rarely get more than 60% of games right.
@@ -96,17 +96,17 @@ For March Madness specifically: the model confirms that seed is meaningful but n
 
 ## How Did the Model Actually Do in 2026?
 
-Across the full 2026 tournament — 59 main bracket games the model had never seen — the Random Forest correctly predicted **46 of 59 matchups (78.0%)**.
+Across the full 2026 tournament — 63 main bracket games the model had never seen — the Random Forest correctly predicted **50 of 63 matchups (79.4%)**.
 
 | Round | Correct | Total | Accuracy |
 |---|---|---|---|
-| Round of 64 | 23 | 28 | 82% |
+| Round of 64 | 27 | 32 | 84% |
 | Round of 32 | 12 | 16 | 75% |
 | Sweet 16 | 5 | 8 | 62% |
 | Elite Eight | 3 | 4 | 75% |
 | Final Four | 2 | 2 | 100% |
 | Championship | 1 | 1 | 100% |
-| **Total** | **46** | **59** | **78.0%** |
+| **Total** | **50** | **63** | **79.4%** |
 
 The model was sharpest in the first round, where seed gaps are largest and favorites almost always win. It got shakier in the Sweet 16 — exactly where the bracket gets genuinely unpredictable — then finished strong, correctly predicting both Final Four games and the championship. **Michigan** defeated UConn 69–63 to win the 2026 national title, and the model had Michigan winning it all.
 

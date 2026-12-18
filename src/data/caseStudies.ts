@@ -15,29 +15,10 @@ export interface CaseStudyConfig {
 }
 
 export const caseStudies: Record<string, CaseStudyConfig> = {
-  'predicting-the-madness': {
-    eyebrow: 'NCAA basketball · Predictive modeling',
-    meta: [
-      { label: 'Project', value: 'Course project · DTSC 2302' },
-      { label: 'Data source', value: 'Kaggle March Machine Learning Mania · 2003 onward' },
-      { label: 'Methods', value: 'Logistic regression · KNN · Random Forest · XGBoost' },
-      { label: 'Tools', value: 'Python · pandas · scikit-learn · XGBoost' },
-    ],
-    metrics: [
-      { value: '78.0%', label: 'Unseen 2026 bracket accuracy' },
-      { value: '46 / 59', label: 'Games predicted correctly' },
-      { value: '4', label: 'Models compared' },
-      { value: 'Michigan', label: 'Champion, predicted correctly' },
-    ],
-    actions: [
-      { label: 'Technical report →', href: '/projects/predicting-the-madness-report/', primary: true },
-      { label: 'Code ↗', href: links.madnessCode },
-    ],
-  },
   'home-field-advantage': {
     eyebrow: 'NFL · Exploratory analysis',
     meta: [
-      { label: 'Project', value: 'Course project · DTSC 2301' },
+      { label: 'Project', value: 'Course project · DTSC 2301/2302' },
       { label: 'Data source', value: 'nflverse game data · 2000–2023' },
       { label: 'Methods', value: 'Descriptive statistics · Five-year rolling averages' },
       { label: 'Tools', value: 'Python · pandas · matplotlib · seaborn' },
@@ -56,7 +37,7 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
   'predicting-the-madness-report': {
     eyebrow: 'Technical report · NCAA basketball',
     meta: [
-      { label: 'Project', value: 'Course project · DTSC 2302' },
+      { label: 'Project', value: 'Course project · DTSC 2301/2302' },
       { label: 'Companion', value: 'Predicting the Madness case study' },
     ],
     actions: [
@@ -67,7 +48,7 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
   'home-field-advantage-report': {
     eyebrow: 'Technical report · NFL',
     meta: [
-      { label: 'Project', value: 'Course project · DTSC 2301' },
+      { label: 'Project', value: 'Course project · DTSC 2301/2302' },
       { label: 'Companion', value: 'Home-Field Advantage case study' },
     ],
     actions: [

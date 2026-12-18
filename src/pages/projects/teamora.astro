@@ -27,7 +27,7 @@ const toc = [
   <CaseStudyFrame
     eyebrow="Applied research & development"
     title="Teamora: from class research to deployed app"
-    intro="Can a data-driven approach form fairer, more workable student teams, and can that research become a tool an instructor actually uses?"
+    intro="A team-formation model from a class research project, rebuilt as a deployed app that instructors can use."
     meta={[
       { label: 'Research', value: 'Course team project · DTSC 2301/2302 · I built the code; research write-up co-authored with Carly Castillo' },
       { label: 'Application', value: 'Independent project' },
@@ -50,6 +50,17 @@ const toc = [
     crumb="Teamora"
     prose={false}
   >
+    <aside slot="summary" class="executive" aria-labelledby="executive-title">
+      <p class="eyebrow">Executive summary</p>
+      <h2 id="executive-title">Of four models, one was worth deploying. It became Teamora.</h2>
+      <p class="summary">
+        Compared on 31 students, <strong>Hungarian assignment</strong> was the only model that guaranteed teams of three
+        to six, and it tied for the best skill coverage (7.875 of 8). The research also found that schedules, not
+        self-rated skills, separate students, and that including GPA reshapes teams. I then turned the model into a
+        deployed app that keeps the instructor in charge and stores no student data.
+      </p>
+    </aside>
+
     <p class="eyebrow" id="research">Part 1 · The research</p>
 
     <section id="question" aria-labelledby="question-title">
