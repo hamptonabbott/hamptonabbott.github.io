@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
-import { site, fbs, links } from '../data/site';
+import { site, fbs, links, podcastEpisodes } from '../data/site';
 const fbsLive = fbs.status === 'live';
 ---
 <Base>
@@ -631,25 +631,33 @@ const fbsLive = fbs.status === 'live';
   <section class="section" id="podcast" aria-labelledby="podcast-title">
     <div class="podcast">
       <div>
-        <p class="eyebrow">Beyond the analysis</p>
-        <h2 id="podcast-title">NinerStats</h2>
+        <div class="podcast-head">
+          <img src="/assets/images/ninerstats-art.jpg" width="64" height="64" alt="NinerStats podcast artwork" loading="lazy" />
+          <div>
+            <p class="eyebrow">Beyond the analysis</p>
+            <h2 id="podcast-title">NinerStats</h2>
+          </div>
+        </div>
         <p>
-          My video-recorded sports analytics debate podcast.
-          I explain data to a general audience, discuss competing
-          interpretations, and make the case for my conclusions
-          in real time.
+          A sports analytics debate show I co-hosted with Jacob Makowski
+          and Parker Ray during UNC Charlotte's fall 2026 internship.
+          Every take had to be backed by data and defended live. We graded
+          our own calls at the end: 28 of 45 right or on track by Nov 30.
         </p>
 
         <div class="actions">
-          {links.spotify ? <a class="text-link" href={links.spotify}>Spotify ↗</a> : <span class="text-link placeholder">[Spotify link]</span>}
-          {links.applePodcasts ? <a class="text-link" href={links.applePodcasts}>Apple Podcasts ↗</a> : <span class="text-link placeholder">[Apple Podcasts link]</span>}
+          <a class="text-link" href={links.spotify}>Spotify ↗</a>
+          <a class="text-link" href={links.applePodcasts}>Apple Podcasts ↗</a>
         </div>
       </div>
 
       <ul class="episodes" aria-label="Featured episodes">
-        <li><span>01</span><strong>[Episode title]</strong></li>
-        <li><span>02</span><strong>[Episode title]</strong></li>
-        <li><span>03</span><strong>[Episode title]</strong></li>
+        {podcastEpisodes.map((ep, i) => (
+          <li>
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            <a href={ep.url}>{ep.title}</a>
+          </li>
+        ))}
       </ul>
     </div>
   </section>

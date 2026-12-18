@@ -33,6 +33,22 @@ export const links = {
   teamoraResearchCode: 'https://github.com/hamptonabbott/teammate-matcher',
   madnessCode: 'https://github.com/hamptonabbott/predicting-the-madness',
   homeFieldCode: 'https://github.com/hamptonabbott/home-field-advantage',
-  spotify: '', // NinerStats on Spotify
-  applePodcasts: '', // NinerStats on Apple Podcasts
+  spotify: 'https://open.spotify.com/show/5ohqTF9qHeTBwHGxVytUAh',
+  applePodcasts: 'https://podcasts.apple.com/us/podcast/niner-stats/id1680201296',
 };
+
+/** NinerStats: the three featured episodes (titles as published, Spotify episode links). */
+export const podcastEpisodes = [
+  {
+    title: 'NFL Week 3 / CFP Predictions',
+    url: 'https://open.spotify.com/episode/7pysxQ5Mx4G7OgvGDQmmuW',
+  },
+  {
+    title: 'Ravens & Lamar Jackson, NBA Crystal Ball, and the CFP Puzzle',
+    url: 'https://open.spotify.com/episode/6qqhP8pMexNykGxOCefqkM',
+  },
+  {
+    title: 'Wake Forest Football, NFL Awards, and Crystal Ball',
+    url: 'https://open.spotify.com/episode/1kBved18Iwih1lNh3sDVL7',
+  },
+];
