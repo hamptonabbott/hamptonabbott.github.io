@@ -29,8 +29,8 @@ const toc = [
     title="Teamora: from class research to deployed app"
     intro="A team-formation model from a class research project, rebuilt as a deployed app that instructors can use."
     meta={[
-      { label: 'Research', value: 'Course team project · DTSC 2301/2302 · I built the code; research write-up co-authored with Carly Castillo' },
-      { label: 'Application', value: 'Independent project' },
+      { label: 'Research', value: 'DTSC 2301/2302 team project. I developed the research code and co-authored the report with Carly Castillo.' },
+      { label: 'Application', value: 'I independently designed, developed and deployed Teamora after the course.' },
       { label: 'Methods', value: 'K-Means · Agglomerative · Hungarian assignment · GMM · PCA' },
       { label: 'Tools', value: 'Python · scikit-learn · SciPy · Streamlit' },
     ]}
@@ -52,12 +52,13 @@ const toc = [
   >
     <aside slot="summary" class="executive" aria-labelledby="executive-title">
       <p class="eyebrow">Executive summary</p>
-      <h2 id="executive-title">Of four models, one was worth deploying. It became Teamora.</h2>
+      <h2 id="executive-title">Hungarian assignment offered the best balance of team size and skill coverage.</h2>
       <p class="summary">
-        Compared on 31 students, <strong>Hungarian assignment</strong> was the only model that guaranteed teams of three
-        to six, and it tied for the best skill coverage (7.875 of 8). The research also found that schedules, not
-        self-rated skills, separate students, and that including GPA reshapes teams. I then turned the model into a
-        deployed app that keeps the instructor in charge and stores no student data.
+        Compared on 31 students, <strong>Hungarian assignment</strong> gave every team at least three students,
+        produced teams of three to six, and tied for the best skill coverage (7.875 of 8). Availability explained the
+        largest share of variation between students, and including GPA substantially changed the teams. I then built a
+        deployed app that keeps team sizes even for every model, leaves the final call to the instructor, and stores no
+        student data.
       </p>
     </aside>
 
@@ -93,8 +94,9 @@ const toc = [
         <span class="eyebrow">Anonymous isn't always anonymous</span>
         <p>
           The survey export included exact-second timestamps, and in a class of 31 people who know each other, a
-          submission time can identify someone. The raw file stays local and is never published; the processed file
-          is row-shuffled with a fixed seed, so results stay reproducible without being traceable.
+          submission time can identify someone. The raw file stays local and is never published. Dropping the
+          timestamps and shuffling rows with a fixed seed reduced the risk of identifying respondents by submission
+          order while keeping the results reproducible.
         </p>
       </div>
     </section>
@@ -103,7 +105,7 @@ const toc = [
       <h2 id="approach-title"><span class="section-index">03</span>Approach</h2>
       <ol class="method-list">
         <li><span class="step">01</span><div><strong>Prepare the survey data</strong><p>Checkbox expansion, ordinal and one-hot encoding, Min-Max normalization and a privacy-preserving row shuffle.</p></div></li>
-        <li><span class="step">02</span><div><strong>Compare four models</strong><p>K-Means, Agglomerative (Ward) clustering and Hungarian assignment on a similarity feature set (availability and work style); a Gaussian Mixture Model on a complementarity set (skills only), whose soft assignments can flag ambiguous students for review. Hungarian assignment is the only one that enforces team sizes of three to six.</p></div></li>
+        <li><span class="step">02</span><div><strong>Compare four models</strong><p>K-Means, Agglomerative (Ward) clustering and Hungarian assignment on a similarity feature set (availability and work style); a Gaussian Mixture Model on a complementarity set (skills only), whose soft assignments can flag ambiguous students for review. Hungarian assignment is the only one with a size constraint: it fills every team to three before placing the remaining students.</p></div></li>
         <li><span class="step">03</span><div><strong>Score six metrics</strong><p>Three on cluster quality (Silhouette, Davies–Bouldin, Calinski–Harabasz) and three on whether the teams are usable: intra-team skill variance, schedule overlap (Jaccard similarity) and skill coverage.</p></div></li>
         <li><span class="step">04</span><div><strong>Audit the features</strong><p>Principal Component Analysis to see what separates students, and K-Means with and without GPA compared using the Adjusted Rand Index.</p></div></li>
       </ol>
@@ -112,28 +114,52 @@ const toc = [
     <section id="results" aria-labelledby="results-title">
       <h2 id="results-title"><span class="section-index">04</span>Results</h2>
 
-      <h3>Hungarian assignment is the model to deploy.</h3>
+      <h3>Hungarian assignment produced the most usable teams.</h3>
       <p>
-        It was the only model that guaranteed every team had three to six students. The others produced oversized
-        teams (one K-Means cluster held 10 students) or pairs too small to cover the project's skills. It also tied for
-        the best skill coverage. Its silhouette score was the lowest of the four, which is the explicit cost of forcing
-        balanced sizes, and a cost worth paying for teams an instructor can actually use.
+        It fills every team to three students, then places the remaining seven with their nearest team; in this class
+        that produced teams of three to six. K-Means and Agglomerative clustering produced teams as small as two, and one
+        K-Means cluster held 10 students. GMM also landed at three to six here, but with the weakest schedule overlap and
+        skill coverage. Hungarian assignment tied for the best skill coverage. Its silhouette score was the lowest of the
+        four, the cost of balancing sizes, and worth paying for teams an instructor can actually use.
       </p>
-      <figure class="chart">
-        <img src={fig('poster_comparison_table.png')} alt="All four models compared on the six evaluation metrics. Hungarian assignment is highlighted as the recommended model; GMM wins the three cluster-quality metrics, K-Means wins schedule overlap, and K-Means and Hungarian tie on skill coverage at 7.875 of 8." loading="lazy" style="width:100%;height:auto;display:block" />
-        <figcaption><strong>Figure 1.</strong> The four models on all six metrics.</figcaption>
-      </figure>
+      <p class="table-caption" id="models-caption">
+        Table 1. The four models on all six metrics (k = 8 teams, 31 students)
+        <span class="scroll-hint">Scroll sideways for all columns →</span>
+      </p>
+      <div class="table-scroll" role="region" aria-labelledby="models-caption" tabindex="0">
+        <table class="wide-table" aria-labelledby="models-caption">
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Team sizes</th>
+              <th scope="col">Silhouette ↑</th>
+              <th scope="col">Davies–Bouldin ↓</th>
+              <th scope="col">Calinski–Harabasz ↑</th>
+              <th scope="col">Skill variance</th>
+              <th scope="col">Schedule overlap ↑</th>
+              <th scope="col">Skill coverage ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">K-Means</th><td>2–10</td><td>0.094</td><td>1.514</td><td>3.17</td><td>0.197</td><td><strong>0.628</strong></td><td><strong>7.875</strong></td></tr>
+            <tr><th scope="row">Agglomerative (Ward)</th><td>2–7</td><td>0.094</td><td>1.596</td><td>3.16</td><td>0.204</td><td>0.617</td><td>7.75</td></tr>
+            <tr class="best"><th scope="row">Hungarian assignment</th><td>3–6</td><td>0.043</td><td>1.773</td><td>2.71</td><td>0.213</td><td>0.607</td><td>7.875</td></tr>
+            <tr><th scope="row">GMM</th><td>3–6</td><td><strong>0.150</strong></td><td><strong>1.361</strong></td><td><strong>6.34</strong></td><td>0.136</td><td>0.485</td><td>6.75</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Bold marks the best value in each column. Arrows show which direction is better; skill variance depends on whether you want similar or mixed teams. GMM was run on skills only, the other three on availability and work style.</p>
 
       <ul class="findings numeric">
         <li>
           <span class="finding-value">15.8%</span>
-          <strong>Schedule, not skill, separates students.</strong>
+          <strong>Availability explained the most variation in this class.</strong>
           <p>The first principal component (15.8% of variance) was day-of-week availability; the second (13.5%) was conflict handling and meeting preferences. Self-rated skills didn't appear in the top loadings until the third component.</p>
         </li>
         <li>
           <span class="finding-value">0.34</span>
-          <strong>GPA is not a neutral feature.</strong>
-          <p>Adding GPA changed the teams substantially (Adjusted Rand Index 0.34 between the two runs), and removing it slightly improved schedule overlap (0.628 vs. 0.604). GPA was pulling the clustering away from its goal.</p>
+          <strong>Including GPA substantially changed the teams.</strong>
+          <p>Adding GPA changed the teams substantially (Adjusted Rand Index 0.34 between the two runs), and removing it slightly improved schedule overlap (0.628 vs. 0.604).</p>
         </li>
         <li>
           <span class="finding-value">0 of 31</span>
@@ -144,7 +170,7 @@ const toc = [
 
       <figure class="chart">
         <img src={fig('pca_biplot.png')} alt="PCA biplot of 31 students colored by Hungarian team assignment, with the top eight feature loadings as arrows. The first component is dominated by day-of-week availability and the second by conflict and meeting-mode preferences." loading="lazy" style="width:100%;height:auto;display:block" />
-        <figcaption><strong>Figure 2.</strong> What separates students: availability and work style, not self-rated skill.</figcaption>
+        <figcaption><strong>Figure 1.</strong> The first two components reflect availability, then work style; self-rated skills first appear in the third. <a href={fig('pca_biplot.png')}>View full size <span aria-hidden="true">↗</span></a></figcaption>
       </figure>
     </section>
 
@@ -159,6 +185,7 @@ const toc = [
       </p>
       <ul class="driver-list">
         <li><strong>Four matching models</strong>, with Hungarian assignment as the default, based on the research results</li>
+        <li><strong>Even team sizes</strong>: by default every team is the chosen size, give or take one, whichever model is used. The research version only guaranteed a minimum.</li>
         <li><strong>The six-metric quality score</strong>, so an instructor can see why a set of teams is balanced, not just that it is</li>
         <li><strong>Privacy by design</strong>: uploads are processed in memory only, nothing is saved, and student IDs are used purely as labels</li>
         <li><strong>Built to be used</strong>: an instructor guide, a survey template, and a three-step upload → configure → results flow</li>
@@ -223,4 +250,14 @@ const toc = [
     </section>
   </CaseStudyFrame>
   <AuthorFooter />
+  <script>
+    // Show the "scroll sideways" hint only when the table is wider than its column.
+    const box = document.querySelector('.table-scroll');
+    const hint = document.querySelector('.scroll-hint');
+    if (box && hint) {
+      const update = () => { hint.hidden = box.scrollWidth <= box.clientWidth + 1; };
+      addEventListener('resize', update);
+      update();
+    }
+  </script>
 </Base>

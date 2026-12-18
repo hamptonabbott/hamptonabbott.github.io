@@ -17,7 +17,7 @@ date: 2026-06-30
 
 This report quantifies NFL home-field advantage over the 2000–2023 regular seasons and tests
 whether the effect has changed across that period. Using 6,175 regular-season games from the
-nflverse dataset, home teams won 56.26% of contests with a mean scoring margin of +2.23 points.
+nflverse dataset, home teams won 56.26% of decided games (14 ties excluded) with a mean scoring margin of +2.23 points.
 The advantage is real but appears to have weakened: the 2000–2008 home win rate of 57.03% fell to
 54.84% across 2015–2023, a decline of 2.19 percentage points. The analysis is descriptive — it
 characterizes the trend without claiming a single cause.
@@ -93,7 +93,7 @@ Three views were used to characterize the effect:
 
 ## 5. Results
 
-**Overall effect.** Across 6,175 regular-season games, home teams won **56.26%** of the time, with a
+**Overall effect.** Across 6,175 regular-season games, home teams won **56.26%** of the 6,161 that had a winner, with a
 mean home margin of **+2.23** points (mean home score 23.17; mean away score 20.94).
 
 **Trend over time.** The advantage has narrowed:

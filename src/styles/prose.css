@@ -21,3 +21,7 @@
 .part-label { margin:64px 0 8px; }
 /* Long URLs and inline code wrap instead of pushing the page sideways on phones. */
 .prose a, .prose code { overflow-wrap:anywhere; word-break:break-word; }
+
+/* Wide equations scroll inside their own box on small screens. */
+.katex-display { overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+.katex { white-space:normal; }

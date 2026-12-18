@@ -4,7 +4,7 @@ title: "Home-Field Advantage"
 subtitle: "Is the NFL's home edge real — and is it fading?"
 thumbnail: /assets/images/home-field-advantage/thumbnail.jpg
 image: /assets/images/home-field-advantage/thumbnail.jpg
-description: "Exploratory analysis of 6,175 NFL games (2000–2023): home teams win 56.26% with a +2.23-point margin — and the edge has eroded steadily since 2000."
+description: "Exploratory analysis of 6,175 NFL regular-season games (2000–2023): home teams won 56.26% of games with a winner, by +2.23 points on average, and won less often in 2015–2023 than in 2000–2008."
 date: 2026-02-11
 ---
 
@@ -20,8 +20,8 @@ is home-field advantage real, and has it changed?
 
 ## The short answer
 
-Home-field advantage is real. Across all 6,175 games, home teams won **56.26%** of the time and
-outscored visitors by an average of **+2.23 points**. Over six thousand games, a six-point edge on a
+Home-field advantage is real. Of the 6,161 games that had a winner (14 ended in ties), home teams won
+**56.26%**, and across all 6,175 games they outscored visitors by an average of **+2.23 points**. Over six thousand games, a six-point edge on a
 coin flip isn't noise — it's a genuine pattern.
 
 But it's shrinking.
@@ -71,10 +71,10 @@ team-strength controls, so it can describe the trend without explaining why it's
 
 ## Why it matters
 
-A few points of home-field edge sounds small until you multiply it across a 272-game season and a
-betting market that prices it in — at that scale it's real wins and real money. The takeaway isn't
-that home field is meaningless; it's that it's worth measurably less than it used to be, and anyone
-leaning on the old assumption is overpaying for it.
+Home teams won less often in 2015–2023 than in 2000–2008, by 2.19 percentage points. Anyone building a
+forecasting model should revisit historical home-field assumptions rather than carry them forward.
+Working out how much of the change reflects team strength, attendance, travel or other factors would
+take further analysis.
 
 If I took this further, I'd add attendance data to test the crowd-noise idea head-on, separate out
 neutral-site and international games, and bring in team-strength controls to start moving from *what

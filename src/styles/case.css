@@ -147,3 +147,16 @@ tfoot th,tfoot td { border-block:1px solid var(--strong); color:var(--green); fo
 
 /* Breathing room between the metric strip and the body when there is no executive summary. */
 .metric-strip + .prose-layout { margin-top:48px; }
+.table-caption { font-size:16px; font-weight:600; margin:24px 0 0; }
+.scroll-hint { display:block; font-size:13px; font-weight:400; color:var(--muted); margin-top:4px; }
+.scroll-hint[hidden] { display:none; }
+.table-scroll { overflow-x:auto; margin:12px 0 8px; -webkit-overflow-scrolling:touch; }
+.table-scroll:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+.table-scroll table { margin:0; }
+.wide-table { min-width:600px; font-size:14px; }
+.wide-table th,.wide-table td { padding:10px 7px; }
+.wide-table th,.wide-table td { white-space:nowrap; text-align:right; }
+.wide-table th:first-child { text-align:left; position:sticky; left:0; background:var(--paper); z-index:1; }
+.wide-table thead th:first-child { background:var(--sage); }
+.wide-table thead th { white-space:normal; vertical-align:bottom; }
+.table-note { font-size:14px; color:var(--muted); margin-bottom:28px; }

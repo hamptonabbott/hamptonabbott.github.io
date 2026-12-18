@@ -30,7 +30,7 @@ const toc = [
 ---
 <Base
   title="Predicting the Madness | Hampton Abbott"
-  description="An NCAA tournament model trained on 2003–2023 seasons: 50 of 63 main-bracket games (79.4%) on the unseen 2026 tournament, including Michigan's championship."
+  description="An NCAA tournament model trained on 2003–2023 seasons, scored game by game on the unseen 2026 tournament: 50 of 63 main-bracket matchups (79.4%), including the title game."
   image="/assets/images/march-madness/og-wide.jpg"
 >
   <CaseStudyFrame
@@ -38,15 +38,15 @@ const toc = [
     title="Predicting the Madness"
     intro="An NCAA tournament model built on relative team strength, tested on a tournament it had never seen."
     meta={[
-      { label: 'Project', value: 'Course project · DTSC 2301/2302' },
+      { label: 'Project', value: 'Independent course project · DTSC 2301/2302' },
       { label: 'Data', value: 'Kaggle March Machine Learning Mania · 2003–2026' },
       { label: 'Methods & tools', value: 'Logistic regression · KNN · Random Forest · XGBoost · Python · scikit-learn' },
     ]}
     metrics={[
-      { value: '79.4%', label: 'Main-bracket accuracy, unseen 2026 tournament' },
+      { value: '79.4%', label: 'Accuracy across 63 main-bracket matchups, 2026' },
       { value: '50 / 63', label: 'Games predicted correctly' },
       { value: '4', label: 'Models compared' },
-      { value: 'Michigan', label: 'Champion, predicted correctly' },
+      { value: 'Michigan', label: 'Title-game winner, picked correctly' },
     ]}
     actions={[
       { label: 'Technical report →', href: '/projects/predicting-the-madness-report/', primary: true },
@@ -58,10 +58,11 @@ const toc = [
   >
     <aside slot="summary" class="executive" aria-labelledby="executive-title">
       <p class="eyebrow">Executive summary</p>
-      <h2 id="executive-title">A model trained on 2003–2023 seasons called 50 of 63 games in 2026, champion included.</h2>
+      <h2 id="executive-title">A model trained on 2003–2023 seasons called 50 of 63 main-bracket games in 2026, including the title game.</h2>
       <p class="summary">
         A Random Forest built on <strong>relative team strength</strong> predicted 79.4% of main-bracket games in a
-        tournament it had never seen. It was strongest in the Round of 64 (84.4%), weakest in the Sweet 16 (62.5%),
+        tournament it had never seen. Each game was scored on its own, as it was actually played, using regular-season
+        statistics only. It was strongest in the Round of 64 (84.4%), weakest in the Sweet 16 (62.5%),
         and correct on all three Final Four and championship games. Seed difference was the strongest predictor,
         followed by strength of schedule and net efficiency.
       </p>
@@ -90,7 +91,7 @@ const toc = [
           <tr><th scope="row">Train</th><td>2003–2023</td><td>2,630</td></tr>
           <tr><th scope="row">Validation (model selection)</th><td>2024</td><td>134</td></tr>
           <tr><th scope="row">Test (held out)</th><td>2025</td><td>134</td></tr>
-          <tr><th scope="row">Prediction</th><td>2026</td><td>The live bracket</td></tr>
+          <tr><th scope="row">Prediction</th><td>2026</td><td>Each game played</td></tr>
         </tbody>
       </table>
       <ul class="findings numeric">
@@ -117,7 +118,7 @@ const toc = [
         <li><span class="step">01</span><div><strong>Measure relative strength</strong><p>Each matchup is described by the gap between the two teams: net efficiency, effective field-goal percentage, turnover rate, offensive rebound rate, strength of schedule and seed difference.</p></div></li>
         <li><span class="step">02</span><div><strong>Compare four models</strong><p>Logistic regression as an interpretable baseline, K-nearest neighbors, Random Forest and XGBoost.</p></div></li>
         <li><span class="step">03</span><div><strong>Select on log loss, not accuracy</strong><p>Log loss penalizes confident wrong picks, which matters when the output is a win probability. The Random Forest had the lowest log loss on the 2024 validation tournament.</p></div></li>
-        <li><span class="step">04</span><div><strong>Predict 2026 and score it</strong><p>2026 matchups were built from regular-season stats only, run through the trained model, and checked against the actual results.</p></div></li>
+        <li><span class="step">04</span><div><strong>Predict 2026 and score it</strong><p>Each 2026 game that was actually played was built from regular-season stats only, run through the trained model, and checked against the result. Games were scored one at a time, so an early miss doesn't carry forward the way it would in a filled-out bracket.</p></div></li>
       </ol>
     </section>
 
@@ -175,10 +176,11 @@ const toc = [
         </tbody>
         <tfoot><tr><th scope="row">Main bracket</th><td>50</td><td>63</td><td>79.4%</td></tr></tfoot>
       </table>
+      <p class="table-note">Including the four First Four play-in games, which the model missed, the record is 50 of 67 (74.6%).</p>
       <p>
         The model was sharpest in the first round, where seed and efficiency gaps are largest, and weakest in the
-        Sweet 16, where the remaining teams are closely matched. It then picked both Final Four games and the
-        championship: Michigan beat UConn 69–63.
+        Sweet 16, where the remaining teams are closely matched. It picked the winner of both Final Four games and
+        the title game, where Michigan beat UConn 69–63.
       </p>
 
       <h3>What wins in March</h3>
@@ -206,7 +208,6 @@ const toc = [
         <li><strong>Season averages only</strong>: a team that peaked in February looks the same as one on a March hot streak.</li>
         <li><strong>Imputed rankings</strong>: KenPom rankings are missing for early seasons and had to be filled in.</li>
         <li><strong>Independent matchups</strong>: each game is predicted on its own, ignoring fatigue, injuries and bracket path.</li>
-        <li><strong>First Four excluded</strong>: the four play-in games are not part of the main-bracket total. The model went 0 for 4 on them; counting them, the record is 50 of 67 (74.6%).</li>
       </ul>
     </section>
 
