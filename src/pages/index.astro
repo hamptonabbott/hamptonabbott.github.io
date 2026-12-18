@@ -206,8 +206,9 @@ const fbsLive = fbs.status === 'live';
         </div>
 
         <p class="description">
-          I developed a serverless AWS pipeline that publishes weekly
-          win probabilities for every game between two FBS teams.
+          I developed a serverless AWS pipeline that publishes win
+          probabilities twice a week for every game between two FBS
+          teams.
           Strict pre-kickoff cutoffs and chronological splits keep
           evaluation tied to information available before each game.
         </p>
@@ -215,11 +216,11 @@ const fbsLive = fbs.status === 'live';
         <dl class="metadata">
           <div>
             <dt>Methods</dt>
-            <dd>Chronological splits · SHA-256 integrity checks · Drift monitoring · Sportsbook benchmark</dd>
+            <dd>Chronological splits · SHA-256 integrity checks · Drift monitoring · Home-win-rate baseline</dd>
           </div>
           <div>
             <dt>Tools</dt>
-            <dd>Python · scikit-learn · AWS (S3, SageMaker model registry)</dd>
+            <dd>Python · scikit-learn · AWS (Lambda, Step Functions, S3, Athena, SageMaker)</dd>
           </div>
           <div>
             <dt>Ownership</dt>
@@ -230,8 +231,8 @@ const fbsLive = fbs.status === 'live';
 
         <div class="metric-strip numeric">
           <div class="metric">
-            <span class="value">Weekly</span>
-            <span class="metric-label">Win probabilities for every FBS-vs-FBS game</span>
+            <span class="value">0.211</span>
+            <span class="metric-label">Brier score on a 740-game 2025 holdout, vs. 0.242 for a home-win-rate baseline</span>
           </div>
           {fbsLive ? (
             <div class="metric">
@@ -272,9 +273,9 @@ const fbsLive = fbs.status === 'live';
           <desc id="fbs-desc">
             Versioned data snapshots and SHA-256 checks support
             chronological splits and pre-kickoff data cutoffs,
-            followed by weekly probability publication. Supporting
-            capabilities include monitoring, benchmarking,
-            and a SageMaker model registry.
+            followed by twice-weekly probability publication. Supporting
+            capabilities include drift monitoring, a baseline benchmark,
+            and SageMaker training.
           </desc>
 
           <defs>
@@ -319,7 +320,7 @@ const fbsLive = fbs.status === 'live';
           <text x="28" y="245" font-size="13" font-weight="700" fill="#FFFFFF">03</text>
           <g text-anchor="middle" fill="#FFFFFF">
             <text x="230" y="246" font-size="17" font-weight="600">
-              Weekly win probabilities
+              Twice-weekly win probabilities
             </text>
             <text x="230" y="270" font-size="14">
               Every FBS-vs-FBS matchup
@@ -328,15 +329,15 @@ const fbsLive = fbs.status === 'live';
 
           <path d="M12 316H428" stroke="#73857A"/>
           <g fill="#53625B" text-anchor="middle" font-size="13.5">
-            <text x="220" y="338">Drift monitoring · Sportsbook benchmark</text>
-            <text x="220" y="360">SageMaker model registry</text>
+            <text x="220" y="338">Drift monitoring · Baseline benchmark</text>
+            <text x="220" y="360">SageMaker training · CloudWatch alerts</text>
           </g>
         </svg>
 
         <figcaption>
           <strong>Prediction integrity starts with the data.</strong>
-          Versioned snapshots and integrity checks support the
-          weekly forecasting process.
+          Versioned snapshots and integrity checks support every
+          forecast run.
         </figcaption>
       </figure>
     </article>
@@ -693,11 +694,14 @@ const fbsLive = fbs.status === 'live';
         <p>
           Before returning to school, I spent more than ten years in
           business operations. I maintained 200+ client accounts for a
-          residential property-management firm and managed event
-          services across 100+ events. Then I owned and operated
-          Charlotte's Royal Rides LLC, a transportation company, for
-          more than four years, using fleet and financial data to set
-          maintenance schedules and pricing.
+          residential property-management firm. As an event services
+          manager, I raised average event profit margin 11 points in
+          three months by teaching staff when to push volume and when
+          to cut costs. Then I ran Charlotte's Royal Rides LLC, a
+          rideshare and private-car business, for more than four years,
+          using trip-level earnings data to build a strategy most
+          drivers passed on. It raised net earnings per working hour
+          about 63%.
         </p>
 
         <p>
