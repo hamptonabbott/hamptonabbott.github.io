@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseStudyFrame from '../../components/CaseStudyFrame.astro';
+import AuthorFooter from '../../components/AuthorFooter.astro';
+import { fbs } from '../../data/site';
+import '../../styles/case.css';
+import '../../styles/prose.css';
+
+const live = fbs.status === 'live';
+const actions = [
+  ...(fbs.dashboard ? [{ label: 'Live dashboard ↗', href: fbs.dashboard, primary: true }] : []),
+  { label: 'Code ↗', href: fbs.code, primary: !fbs.dashboard },
+];
+---
+<Base
+  title="FBS Win Probability Pipeline | Hampton Abbott"
+  description="A serverless AWS pipeline that publishes weekly win probabilities for every FBS college-football game, with strict pre-kickoff data controls."
+>
+  <CaseStudyFrame
+    eyebrow="Sports analytics & engineering"
+    title="FBS Win Probability Pipeline"
+    intro="Can a prediction be trusted before kickoff?"
+    meta={[
+      { label: 'Ownership', value: 'Course team project · DTSC 3601/3602 · sole developer, all 72 commits' },
+      { label: 'Methods', value: 'Chronological splits · SHA-256 integrity checks · Drift monitoring · Sportsbook benchmark' },
+      { label: 'Tools', value: 'Python · scikit-learn · AWS (S3, SageMaker model registry)' },
+      { label: 'Status', value: live ? 'Running live through the national championship' : 'Completed its first season' },
+    ]}
+    actions={actions}
+    toc={[]}
+    crumb="FBS Win Probability Pipeline"
+  >
+    <p>
+      A serverless AWS pipeline that publishes weekly win probabilities for every FBS college-football game.
+      Versioned data snapshots with SHA-256 integrity checks, chronological splits and strict pre-kickoff
+      data cutoffs keep every prediction tied to information available before the game.
+    </p>
+    <p class="placeholder">[Full case study: publishes January 8–15. Final season numbers: January 26–28.]</p>
+  </CaseStudyFrame>
+  <AuthorFooter />
+</Base>

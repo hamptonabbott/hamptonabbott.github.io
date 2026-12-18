@@ -1,0 +1,70 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CaseStudyFrame from '../../components/CaseStudyFrame.astro';
+import AuthorFooter from '../../components/AuthorFooter.astro';
+import { links } from '../../data/site';
+import '../../styles/case.css';
+import '../../styles/prose.css';
+
+const research = await getEntry('projects', 'birds-of-a-feather');
+if (!research) throw new Error('birds-of-a-feather.md is missing');
+const { Content, headings } = await render(research);
+const toc = [
+  { slug: 'product', text: 'Part 2 · The app' },
+  { slug: 'research', text: 'Part 1 · The research' },
+  ...headings.filter((h) => h.depth === 2),
+];
+---
+<Base
+  title="Teamora: from class research to deployed app | Hampton Abbott"
+  description="Teamora forms balanced student teams from a short survey. It started as Birds of a Feather, a class research project, and became an independent, deployed Streamlit app."
+  image="/assets/images/teamora.png"
+>
+  <CaseStudyFrame
+    eyebrow="Applied research & development"
+    title="Teamora: from class research to deployed app"
+    intro="How do you form fairer student teams, and how do you turn that research into something an instructor can actually use?"
+    meta={[
+      { label: 'Research', value: 'Course team project · DTSC 2301/2302 · sole developer' },
+      { label: 'Application', value: 'Independent project' },
+      { label: 'Methods', value: 'Clustering · Hungarian assignment · Bias auditing' },
+      { label: 'Tools', value: 'Python · scikit-learn · SciPy · Streamlit' },
+    ]}
+    metrics={[
+      { value: '4', label: 'Matching models' },
+      { value: '6', label: 'Team-quality metrics' },
+      { value: 'In memory', label: 'Student data is never stored' },
+      { value: 'Live', label: 'Deployed for instructors' },
+    ]}
+    actions={[
+      { label: 'Live app ↗', href: links.teamoraApp, primary: true },
+      { label: 'App code ↗', href: links.teamoraCode },
+      { label: 'Research code ↗', href: links.teamoraResearchCode },
+      { label: 'Technical report →', href: '/projects/teammate-matcher-report/' },
+    ]}
+    toc={toc}
+    crumb="Teamora"
+  >
+    <p class="eyebrow part-label" style="margin-top:0">Part 2 · Independent</p>
+    <h2 id="product" style="border-top:0;padding-top:0;margin-top:8px">The app</h2>
+    <p>
+      After the course ended, I kept going on my own and turned the research model into a deployed
+      Streamlit app for instructors. An instructor shares a short survey with the class, downloads the
+      responses as a CSV, uploads it, chooses settings, and gets balanced team assignments back.
+    </p>
+    <ul>
+      <li><strong>Four matching models</strong>, with Hungarian assignment as the optimized default.</li>
+      <li><strong>A six-metric team-quality score</strong>, so an instructor can see why a set of teams is balanced, not just that it is.</li>
+      <li><strong>Privacy by design:</strong> uploads are processed in memory only, nothing is saved, and student IDs are used purely as labels.</li>
+      <li><strong>Built to be used:</strong> an instructor guide, a survey template, and a three-step upload → configure → results flow.</li>
+    </ul>
+    <p class="placeholder">[Optional: add a short demo GIF of the upload → results flow here.]</p>
+
+    <p class="eyebrow part-label">Part 1 · Class research</p>
+    <h2 id="research" style="border-top:0;padding-top:0;margin-top:8px">The research: Birds of a Feather</h2>
+    <p class="muted">{research.data.subtitle}</p>
+    <Content />
+  </CaseStudyFrame>
+  <AuthorFooter />
+</Base>

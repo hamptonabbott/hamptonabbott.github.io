@@ -3,3 +3,9 @@
 _site/
 .bundle/
 vendor/
+
+# Astro (v2 site)
+node_modules/
+dist/
+.astro/
+.vercel/
