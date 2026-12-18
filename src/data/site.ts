@@ -37,18 +37,18 @@ export const links = {
   applePodcasts: 'https://podcasts.apple.com/us/podcast/niner-stats/id1680201296',
 };
 
-/** NinerStats: the three featured episodes (titles as published, Apple episode links). */
+/** NinerStats: the three featured episodes (titles as published, Spotify episode links). */
 export const podcastEpisodes = [
   {
     title: 'NFL Week 3 / CFP Predictions',
-    url: 'https://podcasts.apple.com/us/podcast/nfl-week-3-cfp-predictions/id1680201296?i=1000792265555',
+    url: 'https://open.spotify.com/episode/7pysxQ5Mx4G7OgvGDQmmuW',
   },
   {
     title: 'Ravens & Lamar Jackson, NBA Crystal Ball, and the CFP Puzzle',
-    url: 'https://podcasts.apple.com/us/podcast/ravens-lamar-jackson-nba-crystal-ball-and-putting/id1680201296?i=1000799877116',
+    url: 'https://open.spotify.com/episode/6qqhP8pMexNykGxOCefqkM',
   },
   {
     title: 'Wake Forest Football, NFL Awards, and Crystal Ball',
-    url: 'https://podcasts.apple.com/us/podcast/wake-forest-football-nfl-awards-and-crystal-ball/id1680201296?i=1000802534906',
+    url: 'https://open.spotify.com/episode/1kBved18Iwih1lNh3sDVL7',
   },
 ];
