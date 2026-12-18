@@ -655,10 +655,7 @@ const fbsLive = fbs.status === 'live';
         {podcastEpisodes.map((ep, i) => (
           <li>
             <span>{String(i + 1).padStart(2, '0')}</span>
-            <div>
-              <a href={ep.url}>{ep.title}</a>
-              <small>{ep.date} · {ep.minutes} min</small>
-            </div>
+            <a href={ep.url}>{ep.title}</a>
           </li>
         ))}
       </ul>

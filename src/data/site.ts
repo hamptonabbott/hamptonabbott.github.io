@@ -41,20 +41,14 @@ export const links = {
 export const podcastEpisodes = [
   {
     title: 'NFL Week 3 / CFP Predictions',
-    date: 'Sep 29, 2026',
-    minutes: 19,
     url: 'https://podcasts.apple.com/us/podcast/nfl-week-3-cfp-predictions/id1680201296?i=1000792265555',
   },
   {
     title: 'Ravens & Lamar Jackson, NBA Crystal Ball, and the CFP Puzzle',
-    date: 'Nov 4, 2026',
-    minutes: 18,
     url: 'https://podcasts.apple.com/us/podcast/ravens-lamar-jackson-nba-crystal-ball-and-putting/id1680201296?i=1000799877116',
   },
   {
     title: 'Wake Forest Football, NFL Awards, and Crystal Ball',
-    date: 'Nov 17, 2026',
-    minutes: 20,
     url: 'https://podcasts.apple.com/us/podcast/wake-forest-football-nfl-awards-and-crystal-ball/id1680201296?i=1000802534906',
   },
 ];
