@@ -243,7 +243,7 @@ All game outcomes were manually sourced from NCAA.com and entered in Section 8 o
 | Championship | 1 | 1 | 100.0% |
 | **Main Bracket Total** | **50** | **63** | **79.4%** |
 
-*Note: The First Four (play-in games) are excluded from main bracket accuracy — those games match teams of identical seed, so the model has no meaningful differential signal and coin-flip accuracy is expected.*
+*Note: The First Four (play-in games) are not included in the main bracket total. The model went 0 for 4 on those games; including them, it went 50 of 67 (74.6%).*
 
 ### Interpretation
 
