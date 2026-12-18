@@ -1,0 +1,35 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CaseStudyFrame from '../../components/CaseStudyFrame.astro';
+import AuthorFooter from '../../components/AuthorFooter.astro';
+import { caseStudies } from '../../data/caseStudies';
+import '../../styles/case.css';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects');
+  // Birds of a Feather is shown inside the Teamora case study, not on its own page.
+  return entries.filter((e) => e.id in caseStudies).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const config = caseStudies[entry.id];
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={`${entry.data.title} | Hampton Abbott`} description={entry.data.description} image={entry.data.image}>
+  <CaseStudyFrame
+    eyebrow={config.eyebrow}
+    title={entry.data.title}
+    intro={entry.data.subtitle}
+    meta={config.meta}
+    metrics={config.metrics}
+    actions={config.actions}
+    toc={toc}
+    crumb={entry.data.title}
+  >
+    <Content />
+  </CaseStudyFrame>
+  <AuthorFooter />
+</Base>

@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import AuthorFooter from '../../components/AuthorFooter.astro';
+import '../../styles/case.css';
+
+const groups = [
+  {
+    title: 'Featured projects',
+    items: [
+      { eyebrow: 'Financial analytics', name: 'Credit-Risk Default Prediction', href: '/projects/credit-risk/', text: 'Default risk across 1,345,310 completed Lending Club loans, and what a wrong lending decision costs.' },
+      { eyebrow: 'Sports analytics & engineering', name: 'FBS Win Probability Pipeline', href: '/projects/fbs-win-probability/', text: 'A serverless AWS pipeline publishing weekly win probabilities for every FBS game.' },
+      { eyebrow: 'Applied research & development', name: 'Teamora', href: '/projects/teamora/', text: 'From class research on fairer student teams to a deployed app for instructors.' },
+    ],
+  },
+  {
+    title: 'More case studies',
+    items: [
+      { eyebrow: 'NCAA basketball', name: 'Predicting the Madness', href: '/projects/predicting-the-madness/', text: '50 of 63 games (79.4%) on the unseen 2026 bracket, including the champion.' },
+      { eyebrow: 'NFL · 2000–2023', name: 'Home-Field Advantage', href: '/projects/home-field-advantage/', text: 'Home teams won 56.26% of 6,175 games, and the edge is fading.' },
+    ],
+  },
+  {
+    title: 'Technical reports',
+    items: [
+      { eyebrow: 'Teamora research', name: 'Teammate Matcher: Technical Report', href: '/projects/teammate-matcher-report/', text: 'Survey design, preprocessing, and four models compared across six quality metrics.' },
+      { eyebrow: 'NCAA basketball', name: 'Predicting the Madness: Technical Report', href: '/projects/predicting-the-madness-report/', text: 'Data pipeline, feature engineering, model evaluation and 2026 results.' },
+      { eyebrow: 'NFL', name: 'Home-Field Advantage: Technical Report', href: '/projects/home-field-advantage-report/', text: 'Data sourcing, cleaning decisions and trend analysis.' },
+    ],
+  },
+];
+---
+<Base title="Projects | Hampton Abbott" description="Case studies and technical reports by Hampton Abbott: credit risk, sports analytics, and applied machine learning.">
+  <header class="case-hero" style="grid-template-columns:1fr">
+    <div>
+      <p class="eyebrow">All work</p>
+      <h1>Projects</h1>
+    </div>
+  </header>
+  {groups.map((g) => (
+    <section class="project-group">
+      <h2>{g.title}</h2>
+      <ul class="resources">
+        {g.items.map((p) => (
+          <li>
+            <a href={p.href}>
+              <span>
+                <span class="eyebrow" style="display:block">{p.eyebrow}</span>
+                <span style="display:block;font:500 clamp(22px,2.2vw,28px)/1.2 var(--serif);color:var(--ink);margin:4px 0">{p.name}</span>
+                <span style="display:block;color:var(--muted);font-weight:400;font-size:15px">{p.text}</span>
+              </span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <AuthorFooter />
+</Base>
+
+<style>
+  .project-group { padding-bottom: 56px; }
+  .project-group h2 { border-top: 2px solid var(--ink); padding-top: 20px; margin-bottom: 8px; font-size: clamp(28px, 3vw, 36px); }
+</style>

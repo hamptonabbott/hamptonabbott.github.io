@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/projects/birds-of-a-feather",
+      "destination": "/projects/teamora/#research",
+      "permanent": true
+    },
+    {
+      "source": "/projects/birds-of-a-feather/",
+      "destination": "/projects/teamora/#research",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/2026/:path*",
+      "destination": "/",
+      "permanent": true
+    }
+  ]
+}

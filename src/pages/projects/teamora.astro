@@ -1,0 +1,226 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseStudyFrame from '../../components/CaseStudyFrame.astro';
+import AuthorFooter from '../../components/AuthorFooter.astro';
+import { links } from '../../data/site';
+import '../../styles/case.css';
+
+// Figures published in the teammate-matcher repository.
+const fig = (name: string) => `https://raw.githubusercontent.com/hamptonabbott/teammate-matcher/main/outputs/${name}`;
+
+const toc = [
+  { slug: 'question', text: 'Question' },
+  { slug: 'data', text: 'Data' },
+  { slug: 'approach', text: 'Approach' },
+  { slug: 'results', text: 'Results' },
+  { slug: 'app', text: 'The app' },
+  { slug: 'limitations', text: 'Limitations & ethics' },
+  { slug: 'next', text: "What I'd do next" },
+  { slug: 'links', text: 'Links' },
+];
+---
+<Base
+  title="Teamora: from class research to deployed app | Hampton Abbott"
+  description="Teamora forms balanced student teams from a short survey. It began as a class research project comparing four matching models and became an independent, deployed Streamlit app for instructors."
+  image="/assets/images/teamora.png"
+>
+  <CaseStudyFrame
+    eyebrow="Applied research & development"
+    title="Teamora: from class research to deployed app"
+    intro="A team-formation model from a class research project, rebuilt as a deployed app that instructors can use."
+    meta={[
+      { label: 'Research', value: 'Course team project · DTSC 2301/2302 · I built the code; research write-up co-authored with Carly Castillo' },
+      { label: 'Application', value: 'Independent project' },
+      { label: 'Methods', value: 'K-Means · Agglomerative · Hungarian assignment · GMM · PCA' },
+      { label: 'Tools', value: 'Python · scikit-learn · SciPy · Streamlit' },
+    ]}
+    metrics={[
+      { value: '31', label: 'Students surveyed' },
+      { value: '4', label: 'Matching models compared' },
+      { value: '6', label: 'Team-quality metrics' },
+      { value: '7.875 / 8', label: 'Skill coverage per team (Hungarian)' },
+    ]}
+    actions={[
+      { label: 'Live app ↗', href: links.teamoraApp, primary: true },
+      { label: 'App code ↗', href: links.teamoraCode },
+      { label: 'Research code ↗', href: links.teamoraResearchCode },
+      { label: 'Technical report →', href: '/projects/teammate-matcher-report/' },
+    ]}
+    toc={toc}
+    crumb="Teamora"
+    prose={false}
+  >
+    <aside slot="summary" class="executive" aria-labelledby="executive-title">
+      <p class="eyebrow">Executive summary</p>
+      <h2 id="executive-title">Of four models, one was worth deploying. It became Teamora.</h2>
+      <p class="summary">
+        Compared on 31 students, <strong>Hungarian assignment</strong> was the only model that guaranteed teams of three
+        to six, and it tied for the best skill coverage (7.875 of 8). The research also found that schedules, not
+        self-rated skills, separate students, and that including GPA reshapes teams. I then turned the model into a
+        deployed app that keeps the instructor in charge and stores no student data.
+      </p>
+    </aside>
+
+    <p class="eyebrow" id="research">Part 1 · The research</p>
+
+    <section id="question" aria-labelledby="question-title">
+      <h2 id="question-title"><span class="section-index">01</span>Question</h2>
+      <p class="question">
+        Can a data-driven approach form better student teams than letting students pick, or assigning them at random?
+      </p>
+      <p>
+        Instructors usually choose between two options. Letting students pick reproduces existing cliques and leaves
+        newcomers out. Random assignment ignores the things that decide whether a team works: schedules, skill mix
+        and work style. The class project, titled <em>Birds of a Feather</em>, asked three questions:
+      </p>
+      <ol class="method-list">
+        <li><span class="step">01</span><div><strong>Representation</strong><p>Can direct self-report capture students' skills, availability and work styles well enough to drive useful matches?</p></div></li>
+        <li><span class="step">02</span><div><strong>Algorithms</strong><p>Which clustering or optimization methods produce the most balanced teams, and does the answer change when optimizing for similar teams versus complementary ones?</p></div></li>
+        <li><span class="step">03</span><div><strong>The audit</strong><p>Which student attributes actually drive the separation? In other words, what is the algorithm really listening to?</p></div></li>
+      </ol>
+    </section>
+
+    <section id="data" aria-labelledby="data-title">
+      <h2 id="data-title"><span class="section-index">02</span>Data</h2>
+      <p>An anonymous Google Forms survey, given to one section of DTSC 2302.</p>
+      <dl class="data-list numeric">
+        <div><dt>Respondents</dt><dd>31 students</dd></div>
+        <div><dt>Survey items</dt><dd>35, across schedule and availability, technical skills (8, self-rated 1–5), work style, communication preferences and self-assessment</dd></div>
+        <div><dt>Features</dt><dd>50 per student after preprocessing, with no missing values</dd></div>
+        <div><dt>Identifiers</dt><dd>None collected: no names, emails or student IDs</dd></div>
+      </dl>
+      <div class="note">
+        <span class="eyebrow">Anonymous isn't always anonymous</span>
+        <p>
+          The survey export included exact-second timestamps, and in a class of 31 people who know each other, a
+          submission time can identify someone. The raw file stays local and is never published; the processed file
+          is row-shuffled with a fixed seed, so results stay reproducible without being traceable.
+        </p>
+      </div>
+    </section>
+
+    <section id="approach" aria-labelledby="approach-title">
+      <h2 id="approach-title"><span class="section-index">03</span>Approach</h2>
+      <ol class="method-list">
+        <li><span class="step">01</span><div><strong>Prepare the survey data</strong><p>Checkbox expansion, ordinal and one-hot encoding, Min-Max normalization and a privacy-preserving row shuffle.</p></div></li>
+        <li><span class="step">02</span><div><strong>Compare four models</strong><p>K-Means, Agglomerative (Ward) clustering and Hungarian assignment on a similarity feature set (availability and work style); a Gaussian Mixture Model on a complementarity set (skills only), whose soft assignments can flag ambiguous students for review. Hungarian assignment is the only one that enforces team sizes of three to six.</p></div></li>
+        <li><span class="step">03</span><div><strong>Score six metrics</strong><p>Three on cluster quality (Silhouette, Davies–Bouldin, Calinski–Harabasz) and three on whether the teams are usable: intra-team skill variance, schedule overlap (Jaccard similarity) and skill coverage.</p></div></li>
+        <li><span class="step">04</span><div><strong>Audit the features</strong><p>Principal Component Analysis to see what separates students, and K-Means with and without GPA compared using the Adjusted Rand Index.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="results" aria-labelledby="results-title">
+      <h2 id="results-title"><span class="section-index">04</span>Results</h2>
+
+      <h3>Hungarian assignment is the model to deploy.</h3>
+      <p>
+        It was the only model that guaranteed every team had three to six students. The others produced oversized
+        teams (one K-Means cluster held 10 students) or pairs too small to cover the project's skills. It also tied for
+        the best skill coverage. Its silhouette score was the lowest of the four, which is the explicit cost of forcing
+        balanced sizes, and a cost worth paying for teams an instructor can actually use.
+      </p>
+      <figure class="chart">
+        <img src={fig('poster_comparison_table.png')} alt="All four models compared on the six evaluation metrics. Hungarian assignment is highlighted as the recommended model; GMM wins the three cluster-quality metrics, K-Means wins schedule overlap, and K-Means and Hungarian tie on skill coverage at 7.875 of 8." loading="lazy" style="width:100%;height:auto;display:block" />
+        <figcaption><strong>Figure 1.</strong> The four models on all six metrics.</figcaption>
+      </figure>
+
+      <ul class="findings numeric">
+        <li>
+          <span class="finding-value">15.8%</span>
+          <strong>Schedule, not skill, separates students.</strong>
+          <p>The first principal component (15.8% of variance) was day-of-week availability; the second (13.5%) was conflict handling and meeting preferences. Self-rated skills didn't appear in the top loadings until the third component.</p>
+        </li>
+        <li>
+          <span class="finding-value">0.34</span>
+          <strong>GPA is not a neutral feature.</strong>
+          <p>Adding GPA changed the teams substantially (Adjusted Rand Index 0.34 between the two runs), and removing it slightly improved schedule overlap (0.628 vs. 0.604). GPA was pulling the clustering away from its goal.</p>
+        </li>
+        <li>
+          <span class="finding-value">0 of 31</span>
+          <strong>The mixture model found sharp archetypes.</strong>
+          <p>No student fell below the 0.60 ambiguity threshold; each mapped cleanly to one of eight skill archetypes. That reflects a small cohort, not a failure of the flagging mechanism.</p>
+        </li>
+      </ul>
+
+      <figure class="chart">
+        <img src={fig('pca_biplot.png')} alt="PCA biplot of 31 students colored by Hungarian team assignment, with the top eight feature loadings as arrows. The first component is dominated by day-of-week availability and the second by conflict and meeting-mode preferences." loading="lazy" style="width:100%;height:auto;display:block" />
+        <figcaption><strong>Figure 2.</strong> What separates students: availability and work style, not self-rated skill.</figcaption>
+      </figure>
+    </section>
+
+    <p class="eyebrow" style="margin-top:8px">Part 2 · The app</p>
+
+    <section id="app" aria-labelledby="app-title">
+      <h2 id="app-title"><span class="section-index">05</span>The app</h2>
+      <p>
+        After the course, I kept going on my own and turned the research into a deployed Streamlit app for instructors.
+        An instructor shares a short survey with the class, uploads the responses as a CSV, chooses settings, and gets
+        balanced team assignments back.
+      </p>
+      <ul class="driver-list">
+        <li><strong>Four matching models</strong>, with Hungarian assignment as the default, based on the research results</li>
+        <li><strong>The six-metric quality score</strong>, so an instructor can see why a set of teams is balanced, not just that it is</li>
+        <li><strong>Privacy by design</strong>: uploads are processed in memory only, nothing is saved, and student IDs are used purely as labels</li>
+        <li><strong>Built to be used</strong>: an instructor guide, a survey template, and a three-step upload → configure → results flow</li>
+      </ul>
+
+      <div class="tradeoff" aria-labelledby="loop-title">
+        <p class="eyebrow">The design decision</p>
+        <h3 id="loop-title">The algorithm recommends. The instructor decides.</h3>
+        <p class="intro">
+          The tool doesn't assign teams. It can't see known conflicts, past team history, accommodation needs or
+          what the instructor wants a project to teach. So it surfaces options and trade-offs, and leaves the call to
+          the person who has that context.
+        </p>
+        <div class="trade-grid">
+          <div class="trade">
+            <strong>Several options, not one answer</strong>
+            <p>A single confident-looking output invites rubber-stamping. Multiple configurations make comparison the default.</p>
+          </div>
+          <div class="trade">
+            <strong>Trade-offs, not one score</strong>
+            <p>Per-metric results and ambiguity flags show what each configuration gives up, so it's easier to question than to accept.</p>
+          </div>
+        </div>
+      </div>
+      <p class="placeholder">[Optional: add a short demo GIF of the upload → results flow here.]</p>
+    </section>
+
+    <section id="limitations" aria-labelledby="limitations-title">
+      <h2 id="limitations-title"><span class="section-index">06</span>Limitations &amp; ethics</h2>
+      <div class="note warning">
+        <span class="eyebrow">Self-report bias is a fairness problem</span>
+        <p>
+          Students from backgrounds where confidence isn't encouraged tend to under-rate themselves, and a model that
+          takes ratings at face value can route them into "low-skill" slots. Hungarian assignment's forced mixing and
+          the skill-coverage metric reduce this, but the bias stays in the data.
+        </p>
+      </div>
+      <p>
+        The study covers 31 students in one section, so results like the clean archetypes may not hold in larger or
+        more varied classes. And it shows that the teams are plausibly better by the chosen metrics, not yet that
+        they work better in practice.
+      </p>
+    </section>
+
+    <section id="next" aria-labelledby="next-title">
+      <h2 id="next-title"><span class="section-index">07</span>What I'd do next</h2>
+      <ol class="method-list">
+        <li><span class="step">01</span><div><strong>Validate with outcomes</strong><p>A post-project survey on team satisfaction across several sections, to test whether these teams actually work better than random ones.</p></div></li>
+        <li><span class="step">02</span><div><strong>Enforce an equity constraint</strong><p>No team made up entirely of students who rate themselves below threshold on any one skill.</p></div></li>
+        <li><span class="step">03</span><div><strong>Compare distance measures</strong><p>Euclidean distance against Gower's similarity, which handles mixed binary and continuous survey data more cleanly.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="links" aria-labelledby="links-title">
+      <h2 id="links-title"><span class="section-index">08</span>Links</h2>
+      <ul class="resources">
+        <li><a href={links.teamoraApp}>Try the live app <span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="/projects/teammate-matcher-report/">Read the full technical report <span class="arrow" aria-hidden="true">→</span></a></li>
+        <li><a href={links.teamoraCode}>App code <span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href={links.teamoraResearchCode}>Research code <span class="arrow" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+  </CaseStudyFrame>
+  <AuthorFooter />
+</Base>
