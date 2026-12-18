@@ -7,6 +7,8 @@ section[id],footer[id] { scroll-margin-top:100px; }
 .hero h1 { margin:18px 0 10px; letter-spacing:-.055em; line-height:1.01; }
 .tagline { margin:0 0 22px; font:400 clamp(28px,3.2vw,42px)/1.12 var(--serif); letter-spacing:-.035em; color:var(--ink); }
 .tagline em { color:var(--green); }
+.all-projects { margin-top:32px; }
+@media(max-width:679px) { .tagline em { display:block; } }
 .hero h1 em { display:block; color:var(--green); font-weight:400; }
 .hero-copy .intro { max-width:58ch; font-size:clamp(17px,1.65vw,20px); line-height:1.6; }
 .location { margin-top:18px; color:var(--muted); font-size:14px; font-weight:500; }

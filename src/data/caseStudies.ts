@@ -18,14 +18,14 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
   'home-field-advantage': {
     eyebrow: 'NFL · Exploratory analysis',
     meta: [
-      { label: 'Project', value: 'Course project · DTSC 2301/2302' },
+      { label: 'Project', value: 'Independent course project · DTSC 2301/2302' },
       { label: 'Data source', value: 'nflverse game data · 2000–2023' },
       { label: 'Methods', value: 'Descriptive statistics · Five-year rolling averages' },
       { label: 'Tools', value: 'Python · pandas · matplotlib · seaborn' },
     ],
     metrics: [
       { value: '6,175', label: 'Regular-season games' },
-      { value: '56.26%', label: 'Home win rate' },
+      { value: '56.26%', label: 'Home win rate (6,161 games with a winner)' },
       { value: '+2.23', label: 'Average home margin (points)' },
       { value: '49.80%', label: '2020, the only sub-50% season' },
     ],
@@ -37,7 +37,7 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
   'predicting-the-madness-report': {
     eyebrow: 'Technical report · NCAA basketball',
     meta: [
-      { label: 'Project', value: 'Course project · DTSC 2301/2302' },
+      { label: 'Project', value: 'Independent course project · DTSC 2301/2302' },
       { label: 'Companion', value: 'Predicting the Madness case study' },
     ],
     actions: [
@@ -48,7 +48,7 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
   'home-field-advantage-report': {
     eyebrow: 'Technical report · NFL',
     meta: [
-      { label: 'Project', value: 'Course project · DTSC 2301/2302' },
+      { label: 'Project', value: 'Independent course project · DTSC 2301/2302' },
       { label: 'Companion', value: 'Home-Field Advantage case study' },
     ],
     actions: [
@@ -59,7 +59,7 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
   'teammate-matcher-report': {
     eyebrow: 'Technical report · Teamora research',
     meta: [
-      { label: 'Project', value: 'Course team project · DTSC 2301/2302' },
+      { label: 'Project', value: 'DTSC 2301/2302 team project · I developed the code and co-authored the report with Carly Castillo' },
       { label: 'Companion', value: 'Teamora case study' },
     ],
     actions: [

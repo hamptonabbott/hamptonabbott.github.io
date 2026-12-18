@@ -240,7 +240,9 @@ avail_morning  avail_afternoon  avail_evening  avail_latenight
 using set-based metrics. The Jaccard index between two binary availability
 vectors $a, b \in \{0,1\}^{11}$ is
 
-$$J(a, b) = \frac{\sum_i a_i b_i}{\sum_i \max(a_i, b_i)} = \frac{\lvert a \cap b \rvert}{\lvert a \cup b \rvert}$$
+$$
+J(a, b) = \frac{\sum_i a_i b_i}{\sum_i \max(a_i, b_i)} = \frac{\lvert a \cap b \rvert}{\lvert a \cup b \rvert}
+$$
 
 which directly quantifies scheduling overlap. We use this as the
 *Schedule Overlap* evaluation metric in Section 5.
@@ -343,7 +345,9 @@ answer is "moderately so.")
 
 **Action:** Scale all non-binary numeric features to $[0, 1]$ using
 
-$$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
+$$
+x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}
+$$
 
 Binary features (availability indicators, one-hot columns, contribution
 indicators) are already in $\{0, 1\}$ and are **not re-scaled** — this is
@@ -415,7 +419,7 @@ The chosen four span the design space:
 |---|---|---|---|---|
 | K-Means | Compatibility | Similarity | No | No |
 | Agglomerative (Ward) | Compatibility | Similarity | No | No |
-| Hungarian Assignment | Compatibility | Similarity + Size | **Yes** | **Yes** |
+| Hungarian Assignment | Compatibility | Similarity + Size | **Minimum only** | **Yes** |
 | GMM | Complementarity | Skill diversity | No | **Yes** |
 
 ### 4.2 Model 1 — K-Means Clustering (Baseline)
@@ -423,7 +427,9 @@ The chosen four span the design space:
 K-Means partitions students into $k$ clusters by minimizing the within-cluster
 sum of squared distances:
 
-$$J = \sum_{j=1}^{k} \sum_{x_i \in C_j} \lVert  x_i - \mu_j  \rVert_2^2$$
+$$
+J = \sum_{j=1}^{k} \sum_{x_i \in C_j} \lVert  x_i - \mu_j  \rVert_2^2
+$$
 
 where $C_j$ is the set of students in cluster $j$ and $\mu_j$ is the cluster
 centroid. The algorithm alternates between two steps until convergence:
@@ -454,7 +460,9 @@ Agglomerative clustering builds clusters bottom-up by successively merging the
 two nearest groups. **Ward linkage** merges the pair of clusters whose union
 minimizes the increase in within-cluster variance:
 
-$$d(C_i, C_j) = \sqrt{\frac{2 n_i n_j}{n_i + n_j}} \,\lVert  \mu_i - \mu_j  \rVert_2$$
+$$
+d(C_i, C_j) = \sqrt{\frac{2 n_i n_j}{n_i + n_j}} \,\lVert  \mu_i - \mu_j  \rVert_2
+$$
 
 where $n_i = \lvert C_i \rvert$ and $\mu_i$ is the centroid. This is equivalent to
 minimizing the K-Means objective at each merge step, making K-Means and
@@ -485,26 +493,31 @@ $t = \lfloor N / k \rfloor$:
 
 Build a cost matrix $C \in \mathbb{R}^{N \times k}$:
 
-$$C_{ij} = \lVert  x_i - \mu_j  \rVert_2$$
+$$
+C_{ij} = \lVert  x_i - \mu_j  \rVert_2
+$$
 
 where $\mu_j$ is the $j$-th K-Means centroid. Entry $C_{ij}$ is the
 Euclidean distance from student $i$ to centroid $j$.
 
-**Expand the matrix** by replicating each centroid column $t$ times to form
-$\tilde{C} \in \mathbb{R}^{N \times N}$. Column $c \in \{0, \ldots, N-1\}$
+**Expand the matrix.** Take the first $kt$ students and replicate each
+centroid column $t$ times to form the square matrix
+$\tilde{C} \in \mathbb{R}^{kt \times kt}$. Column $c \in \{0, \ldots, kt-1\}$
 of $\tilde{C}$ corresponds to centroid $c \bmod k$.
 
 **Solve** the assignment problem:
 
-$$\sigma^* = \arg\min_{\sigma \in \mathcal{S}_N} \sum_{i=1}^{N} \tilde{C}_{i, \sigma(i)}$$
+$$
+\sigma^* = \arg\min_{\sigma \in \mathcal{S}_{kt}} \sum_{i=1}^{kt} \tilde{C}_{i, \sigma(i)}
+$$
 
-where $\mathcal{S}_N$ is the set of permutations of $\{0, \ldots, N-1\}$ and
+where $\mathcal{S}_{kt}$ is the set of permutations of $\{0, \ldots, kt-1\}$ and
 $\sigma(i)$ is the expanded column assigned to student $i$. Student $i$'s
 team label is $\sigma^*(i) \bmod k$.
 
 By replicating each centroid exactly $t$ times, the permutation constraint
-$\sigma \in \mathcal{S}_N$ forces each centroid to be assigned to exactly
-$t$ students — guaranteeing balanced team sizes.
+$\sigma \in \mathcal{S}_{kt}$ forces each centroid to be assigned to exactly
+$t$ of these $kt$ students.
 
 **Algorithm complexity:** The Hungarian Algorithm solves the assignment
 problem in $\mathcal{O}(N^3)$ via dynamic programming over alternating
@@ -515,6 +528,12 @@ implements the Jonker-Volgenant refinement (Jonker & Volgenant, 1987).
 unassigned after the balanced round. These *overflow* students are assigned
 greedily to their nearest centroid (i.e., $\arg\min_j C_{ij}$). With
 $N = 31$, $k = 8$, $t = 3$, seven overflow students are assigned this way.
+
+> **Correction (December 2026):** The overflow step places no cap on team
+> size, so this method guarantees every team **at least** $t$ students, not a
+> balanced maximum. On this cohort it produced teams of 3–6. The deployed
+> Teamora app adds a separate guardrail that keeps every team within one
+> student of the target size for all four models.
 
 **Rationale for "beyond class":** Assignment optimization is covered in
 operations research, not introductory data science. It is a combinatorial
@@ -531,7 +550,9 @@ the complementarity objective.
 The formulation below follows Bishop (2006, Chapter 9). GMM models the data
 as a mixture of $k$ multivariate Gaussian distributions:
 
-$$p(x) = \sum_{j=1}^{k} \pi_j \, \mathcal{N}(x \mid \mu_j, \Sigma_j)$$
+$$
+p(x) = \sum_{j=1}^{k} \pi_j \, \mathcal{N}(x \mid \mu_j, \Sigma_j)
+$$
 
 where $\pi_j$ is the mixing weight of component $j$
 ($\sum_j \pi_j = 1, \pi_j \geq 0$), $\mu_j$ is the component mean, and
@@ -543,11 +564,15 @@ likelihood via the **Expectation-Maximization (EM)** algorithm:
 **E-step.** Compute the posterior responsibility — the probability that
 observation $x_i$ was generated by component $j$:
 
-$$\gamma_{ij} = \frac{\pi_j \, \mathcal{N}(x_i \mid \mu_j, \Sigma_j)}{\sum_{\ell=1}^k \pi_\ell \, \mathcal{N}(x_i \mid \mu_\ell, \Sigma_\ell)}$$
+$$
+\gamma_{ij} = \frac{\pi_j \, \mathcal{N}(x_i \mid \mu_j, \Sigma_j)}{\sum_{\ell=1}^k \pi_\ell \, \mathcal{N}(x_i \mid \mu_\ell, \Sigma_\ell)}
+$$
 
 **M-step.** Re-estimate parameters using responsibility-weighted means:
 
-$$\mu_j = \frac{\sum_i \gamma_{ij} x_i}{\sum_i \gamma_{ij}}, \quad \Sigma_j = \frac{\sum_i \gamma_{ij} (x_i - \mu_j)(x_i - \mu_j)^\top}{\sum_i \gamma_{ij}}, \quad \pi_j = \frac{1}{N} \sum_i \gamma_{ij}$$
+$$
+\mu_j = \frac{\sum_i \gamma_{ij} x_i}{\sum_i \gamma_{ij}}, \quad \Sigma_j = \frac{\sum_i \gamma_{ij} (x_i - \mu_j)(x_i - \mu_j)^\top}{\sum_i \gamma_{ij}}, \quad \pi_j = \frac{1}{N} \sum_i \gamma_{ij}
+$$
 
 Iterate until the log-likelihood $\log p(X) = \sum_i \log p(x_i)$ converges.
 
@@ -575,7 +600,9 @@ skill diversity.
 Choosing $k$ for GMM is non-trivial — more components always improves the
 training likelihood. We use the **Bayesian Information Criterion (BIC)**:
 
-$$\text{BIC} = k_{\text{params}} \ln N - 2 \ln \hat{L}$$
+$$
+\text{BIC} = k_{\text{params}} \ln N - 2 \ln \hat{L}
+$$
 
 where $k_{\text{params}}$ is the number of free model parameters and
 $\hat{L}$ is the maximum likelihood. Lower BIC is better; the penalty term
@@ -684,7 +711,7 @@ room to separate, and it can express elliptical cluster shapes via full
 covariance matrices.
 
 **Hungarian and K-Means tie on highest Skill Coverage (7.875/8 per team).**
-By enforcing balanced team sizes, Hungarian ensures every team has enough
+By enforcing a minimum team size, Hungarian ensures every team has enough
 members to collectively cover nearly all 8 skill dimensions. The GMM model,
 which produces varied team sizes and groups by skill *similarity*, drops
 to 6.75 — teams formed by common skill archetype naturally have uncovered
@@ -991,9 +1018,9 @@ finding: **the choice of "best" model depends on what you optimize for.**
 **Primary findings:**
 
 1. **Hungarian Algorithm is the recommended deployment model** — it
-   guarantees balanced team sizes (a practical requirement that no
-   standard clustering algorithm satisfies) and ties for the highest
-   skill coverage at 7.875/8 dimensions per team.
+   guarantees every team a minimum size (a constraint the standard
+   clustering algorithms lack), produced teams of 3–6 on this cohort, and
+   ties for the highest skill coverage at 7.875/8 dimensions per team.
 2. **GMM complements Hungarian** rather than replacing it. GMM identifies
    latent skill archetypes via soft component assignments, and its
    ambiguity-flag mechanism (max posterior < 0.60) is built to surface

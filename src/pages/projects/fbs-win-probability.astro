@@ -14,14 +14,14 @@ const actions = [
 ---
 <Base
   title="FBS Win Probability Pipeline | Hampton Abbott"
-  description="A serverless AWS pipeline that publishes weekly win probabilities for every FBS college-football game, with strict pre-kickoff data controls."
+  description="A serverless AWS pipeline that publishes weekly win probabilities for every game between two FBS teams, with strict pre-kickoff data controls."
 >
   <CaseStudyFrame
     eyebrow="Sports analytics & engineering"
     title="FBS Win Probability Pipeline"
     intro="Can a prediction be trusted before kickoff?"
     meta={[
-      { label: 'Ownership', value: 'Course team project · DTSC 3601/3602 · sole developer, all 72 commits' },
+      { label: 'Ownership', value: 'Four-person course project · DTSC 3601/3602 · I designed and built the codebase' },
       { label: 'Methods', value: 'Chronological splits · SHA-256 integrity checks · Drift monitoring · Sportsbook benchmark' },
       { label: 'Tools', value: 'Python · scikit-learn · AWS (S3, SageMaker model registry)' },
       { label: 'Status', value: live ? 'Running live through the national championship' : 'Completed its first season' },
@@ -31,7 +31,7 @@ const actions = [
     crumb="FBS Win Probability Pipeline"
   >
     <p>
-      A serverless AWS pipeline that publishes weekly win probabilities for every FBS college-football game.
+      A serverless AWS pipeline that publishes weekly win probabilities for every game between two FBS teams.
       Versioned data snapshots with SHA-256 integrity checks, chronological splits and strict pre-kickoff
       data cutoffs keep every prediction tied to information available before the game.
     </p>

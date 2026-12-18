@@ -6,6 +6,7 @@ import AuthorFooter from '../../components/AuthorFooter.astro';
 import { caseStudies } from '../../data/caseStudies';
 import '../../styles/case.css';
 import '../../styles/prose.css';
+import 'katex/dist/katex.min.css';
 
 export async function getStaticPaths() {
   const entries = await getCollection('projects');

@@ -28,6 +28,7 @@ export const links = {
   creditDashboard:
     'https://public.tableau.com/app/profile/hampton.abbott/viz/Credit-RiskDefaultPrediction/Overview',
   creditCode: 'https://github.com/hamptonabbott/credit-risk-analysis',
+  creditData: 'https://www.kaggle.com/datasets/wordsforthewise/lending-club',
   teamoraApp: 'https://teamora.streamlit.app/',
   teamoraCode: 'https://github.com/hamptonabbott/teamora',
   teamoraResearchCode: 'https://github.com/hamptonabbott/teammate-matcher',

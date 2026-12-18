@@ -301,10 +301,28 @@ import AuthorFooter from '../../components/AuthorFooter.astro';
           </li>
         </ol>
 
-        <p class="method-note placeholder">
-          [Model validation: describe the training and evaluation
-          split, preprocessing, and model-selection procedure.]
-        </p>
+        <div class="note">
+          <span class="eyebrow">How the models were validated</span>
+          <p>
+            I held out a random 20% of loans as a test set, stratified
+            so both sets keep the 19.96% default rate, with a fixed
+            seed so the split is reproducible. The split is random,
+            not by issue date. Scaling for the logistic model was
+            fitted on the training loans only, and class weights
+            handled the imbalance, so all 1.35 million loans stayed in.
+          </p>
+          <p>
+            Both models used scikit-learn's default settings, with no
+            tuning and no separate validation set: I compared them on
+            the same held-out loans, which are also the loans the
+            lender's sub-grade ranking was scored on. Every feature is
+            known when a loan is issued: amount, term, purpose,
+            interest rate, grade, income, employment length, home
+            ownership, debt-to-income and FICO at issue. The 0.716
+            model uses all of them; the 0.694 borrower-only model
+            drops grade and interest rate.
+          </p>
+        </div>
       </section>
 
       <section id="results" aria-labelledby="results-title">
@@ -550,7 +568,7 @@ import AuthorFooter from '../../components/AuthorFooter.astro';
           </p>
         </div>
 
-        <h3>Pricing lags observed default risk.</h3>
+        <h3>Interest rates and observed default rates diverge across grades.</h3>
 
         <p>
           Grade A was the only grade where the average interest
@@ -644,6 +662,16 @@ import AuthorFooter from '../../components/AuthorFooter.astro';
           default rates can be generalized to all loans
           from those cohorts.
         </p>
+
+        <p>
+          The test set is a random sample, so it includes loans
+          from the same years as the training data. A lender would
+          score future loans, so these results likely overstate
+          performance on new originations. The models were also
+          compared on the test set itself, and missing values were
+          filled with medians from the full dataset before the
+          split, a small leak I would move inside the pipeline.
+        </p>
       </section>
 
       <section id="next" aria-labelledby="next-title">
@@ -651,11 +679,41 @@ import AuthorFooter from '../../components/AuthorFooter.astro';
           <span class="section-index">06</span>What I'd do next
         </h2>
 
-        <p class="placeholder">
-          [Next steps: describe the additional analysis you would
-          prioritize, the data it would require, and the lending
-          decision it would help inform.]
-        </p>
+        <ol class="method-list">
+          <li>
+            <span class="step">01</span>
+            <div>
+              <strong>Test on later loans</strong>
+              <p>
+                Train on earlier issue years and test on later ones,
+                to see how the model holds up on loans it would
+                actually be asked to score.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step">02</span>
+            <div>
+              <strong>Add a separate validation set</strong>
+              <p>
+                Tune and choose models on a validation set, and keep
+                the test set for a single final check.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step">03</span>
+            <div>
+              <strong>Choose the threshold by dollar cost</strong>
+              <p>
+                Estimate the principal lost on a missed default and the
+                interest given up on a rejected good loan, then pick the
+                threshold with the lowest expected cost. That answers
+                the question a fixed 0.5 threshold can't.
+              </p>
+            </div>
+          </li>
+        </ol>
       </section>
 
       <section id="links" aria-labelledby="links-title">
@@ -677,7 +735,10 @@ import AuthorFooter from '../../components/AuthorFooter.astro';
             </a>
           </li>
           <li>
-            <span class="placeholder">[Original Lending Club Kaggle dataset link]</span>
+            <a href={links.creditData}>
+              Original Lending Club dataset on Kaggle
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
           </li>
         </ul>
       </section>
