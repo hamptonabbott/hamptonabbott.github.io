@@ -29,7 +29,7 @@ Before touching any model, the numbers tell an interesting story.
 
 **Seeds matter — but not as much as you'd think.**
 
-1-seeds win about 85% of their first-round games. But by the Sweet 16, the gap narrows fast. A 5-seed and a 3-seed have played nearly the same number of tournament games historically. The chart below (from the notebook EDA) shows win rate by seed across all tournament rounds since 2003 — notice how quickly the advantage flattens out past seed 4.
+Across all tournament rounds since 2003, 1-seeds win about 80% of their games, but the edge shrinks quickly: 5-seeds win only slightly more than half, and 11-seeds (about 45%) have historically done better than the 8, 9 and 10 seeds. The chart below (from the notebook EDA) shows win rate by seed across all rounds.
 
 ![Tournament Win Rate by Seed](https://raw.githubusercontent.com/hamptonabbott/predicting-the-madness/main/visualizations/seed_win_rates.png)
 
