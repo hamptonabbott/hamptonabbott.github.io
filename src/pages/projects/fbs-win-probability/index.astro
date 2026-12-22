@@ -1,14 +1,14 @@
 ---
-import Base from '../../layouts/Base.astro';
-import CaseStudyFrame from '../../components/CaseStudyFrame.astro';
-import AuthorFooter from '../../components/AuthorFooter.astro';
-import { fbs } from '../../data/site';
-import '../../styles/case.css';
-import '../../styles/prose.css';
+import Base from '../../../layouts/Base.astro';
+import CaseStudyFrame from '../../../components/CaseStudyFrame.astro';
+import AuthorFooter from '../../../components/AuthorFooter.astro';
+import { fbs } from '../../../data/site';
+import '../../../styles/case.css';
+import '../../../styles/prose.css';
 
 const live = fbs.status === 'live';
 const actions = [
-  ...(fbs.dashboard ? [{ label: 'Live dashboard ↗', href: fbs.dashboard, primary: true }] : []),
+  ...(fbs.dashboard ? [{ label: 'Live dashboard →', href: fbs.dashboard, primary: true }] : []),
   { label: 'Code ↗', href: fbs.code, primary: !fbs.dashboard },
 ];
 ---
@@ -41,13 +41,21 @@ const actions = [
       alerts through SNS, and everything is deployed with CloudFormation.
     </p>
     <p>
-      The scoring model is registered in SageMaker Model Registry and only runs once I approve it. A SageMaker
+      Since December 21, 2026, scoring is limited to a model version I've approved in SageMaker Model Registry. A SageMaker
       training job independently reproduced the model: across 776 predictions (the 740-game holdout plus the
       first postseason run), the two never differed by more than 2.2e-16, and the holdout scores matched exactly.
     </p>
     <p>
       Drift and performance monitoring run after every scoring run. An alert means investigate, not retrain
       automatically.
+    </p>
+    <p>
+      This is a demonstration project: forecasts are stored before kickoff, but the original publication dates
+      of the historical data can't be verified.
+    </p>
+    <p>
+      <a href="/projects/fbs-win-probability/dashboard/">Live dashboard</a>: every forecast since Week 13, scored
+      against final results.
     </p>
     <p class="placeholder">[Full case study: publishes January 8–15. Final season numbers: January 26–28.]</p>
   </CaseStudyFrame>
