@@ -207,8 +207,9 @@ const fbsLive = fbs.status === 'live';
 
         <p class="description">
           I developed a serverless AWS pipeline that publishes win
-          probabilities twice a week for every game between two FBS
-          teams.
+          probabilities for every game between two FBS teams, weekly
+          during the regular season and twice a week through the
+          postseason.
           Strict pre-kickoff cutoffs and chronological splits keep
           evaluation tied to information available before each game.
         </p>
@@ -252,7 +253,7 @@ const fbsLive = fbs.status === 'live';
              aria-label="Read the FBS Win Probability Pipeline case study">
             Case study →
           </a>
-          {fbs.dashboard ? <a class="text-link" href={fbs.dashboard}>Live dashboard ↗</a> : <span class="text-link placeholder">[Dashboard link: Jan 6]</span>}
+          {fbs.dashboard ? <a class="text-link" href={fbs.dashboard}>Live dashboard ↗</a> : <span class="text-link placeholder">[Dashboard link: Jan 15]</span>}
           <a class="text-link"
              href={fbs.code}
              aria-label="FBS Win Probability Pipeline code on GitHub">
@@ -273,9 +274,10 @@ const fbsLive = fbs.status === 'live';
           <desc id="fbs-desc">
             Versioned data snapshots and SHA-256 checks support
             chronological splits and pre-kickoff data cutoffs,
-            followed by twice-weekly probability publication. Supporting
-            capabilities include drift monitoring, a baseline benchmark,
-            and SageMaker training.
+            followed by weekly probability publication, twice a week in
+            the postseason. Supporting capabilities include drift
+            monitoring, a baseline benchmark, SageMaker model approval
+            and CloudWatch alerts.
           </desc>
 
           <defs>
@@ -320,17 +322,17 @@ const fbsLive = fbs.status === 'live';
           <text x="28" y="245" font-size="13" font-weight="700" fill="#FFFFFF">03</text>
           <g text-anchor="middle" fill="#FFFFFF">
             <text x="230" y="246" font-size="17" font-weight="600">
-              Twice-weekly win probabilities
+              Weekly win probabilities
             </text>
             <text x="230" y="270" font-size="14">
-              Every FBS-vs-FBS matchup
+              FBS-vs-FBS games · twice weekly in postseason
             </text>
           </g>
 
           <path d="M12 316H428" stroke="#73857A"/>
           <g fill="#53625B" text-anchor="middle" font-size="13.5">
             <text x="220" y="338">Drift monitoring · Baseline benchmark</text>
-            <text x="220" y="360">SageMaker training · CloudWatch alerts</text>
+            <text x="220" y="360">SageMaker model approval · CloudWatch alerts</text>
           </g>
         </svg>
 

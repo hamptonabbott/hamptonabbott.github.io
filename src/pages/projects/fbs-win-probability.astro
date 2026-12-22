@@ -14,7 +14,7 @@ const actions = [
 ---
 <Base
   title="FBS Win Probability Pipeline | Hampton Abbott"
-  description="A serverless AWS pipeline that publishes win probabilities twice a week for every game between two FBS teams, with strict pre-kickoff data controls."
+  description="A serverless AWS pipeline that publishes win probabilities for every game between two FBS teams, weekly in the regular season and twice a week in the postseason, with strict pre-kickoff data controls."
 >
   <CaseStudyFrame
     eyebrow="Sports analytics & engineering"
@@ -31,9 +31,23 @@ const actions = [
     crumb="FBS Win Probability Pipeline"
   >
     <p>
-      A serverless AWS pipeline that publishes win probabilities twice a week for every game between two FBS teams.
+      A serverless AWS pipeline that publishes win probabilities for every game between two FBS teams, weekly during the regular season and twice a week (Monday and Thursday) through the postseason.
       Versioned data snapshots with SHA-256 integrity checks, chronological splits and strict pre-kickoff
       data cutoffs keep every prediction tied to information available before the game.
+    </p>
+    <p>
+      It runs on its own in AWS. EventBridge Scheduler and Step Functions orchestrate Lambda jobs that capture
+      data, score games and check results daily. Data lives in a private S3 bucket, CloudWatch alarms send email
+      alerts through SNS, and everything is deployed with CloudFormation.
+    </p>
+    <p>
+      The scoring model is registered in SageMaker Model Registry and only runs once I approve it. A SageMaker
+      training job independently reproduced the model: across 776 predictions (the 740-game holdout plus the
+      first postseason run), the two never differed by more than 2.2e-16, and the holdout scores matched exactly.
+    </p>
+    <p>
+      Drift and performance monitoring run after every scoring run. An alert means investigate, not retrain
+      automatically.
     </p>
     <p class="placeholder">[Full case study: publishes January 8–15. Final season numbers: January 26–28.]</p>
   </CaseStudyFrame>
