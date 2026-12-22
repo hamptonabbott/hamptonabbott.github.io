@@ -253,7 +253,7 @@ const fbsLive = fbs.status === 'live';
              aria-label="Read the FBS Win Probability Pipeline case study">
             Case study →
           </a>
-          {fbs.dashboard ? <a class="text-link" href={fbs.dashboard}>Live dashboard ↗</a> : <span class="text-link placeholder">[Dashboard link: Jan 15]</span>}
+          {fbs.dashboard ? <a class="text-link" href={fbs.dashboard} aria-label="FBS Win Probability Pipeline live dashboard">Live dashboard →</a> : <span class="text-link placeholder">[Dashboard link: Jan 15]</span>}
           <a class="text-link"
              href={fbs.code}
              aria-label="FBS Win Probability Pipeline code on GitHub">

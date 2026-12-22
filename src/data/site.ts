@@ -20,7 +20,9 @@ export const site = {
 export const fbs = {
   status: 'live' as 'live' | 'complete',
   finalAccuracy: '', // e.g. '71.4%': fill in for the 'complete' state
-  dashboard: '', // live dashboard URL: due January 6
+  dashboard: '/projects/fbs-win-probability/dashboard/',
+  // Public, read-only API behind the dashboard. CORS allows only hamptonabbott.com, www and the v2 preview.
+  api: 'https://ew5oumjws3.execute-api.us-east-1.amazonaws.com/v1/dashboard',
   code: 'https://github.com/fbs-forecasting-lab/fbs-win-probability-pipeline',
 };
 

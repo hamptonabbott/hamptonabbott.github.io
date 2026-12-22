@@ -1,0 +1,389 @@
+---
+// Live FBS dashboard. Every number comes from the public API at request time; nothing is hard-coded.
+// The API's CORS allows only hamptonabbott.com, www and the v2 preview origin.
+// For local testing, set PUBLIC_FBS_API to a saved response served from localhost.
+import Base from '../../../layouts/Base.astro';
+import AuthorFooter from '../../../components/AuthorFooter.astro';
+import { fbs } from '../../../data/site';
+import '../../../styles/case.css';
+import '../../../styles/dashboard.css';
+
+const api = import.meta.env.PUBLIC_FBS_API || fbs.api;
+---
+<Base
+  title="FBS Win Probability Dashboard | Hampton Abbott"
+  description="Every 2026 FBS win-probability forecast since Week 13, stored before kickoff and scored against final results, with a home-win-rate baseline for comparison."
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/projects/fbs-win-probability/">← FBS case study</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Live dashboard</span>
+  </nav>
+
+  <header class="case-hero dash-hero">
+    <div>
+      <p class="eyebrow">Live dashboard · 2026 season</p>
+      <h1>FBS win probabilities</h1>
+      <p class="intro">
+        Every forecast since Week 13, stored before kickoff and scored against final results.
+        Each number is compared with a baseline that always picks the home team.
+      </p>
+      <div class="actions">
+        <a class="button" href="/projects/fbs-win-probability/">Read the case study →</a>
+        <a class="text-link" href={fbs.code} rel="noopener">Code ↗</a>
+      </div>
+    </div>
+    <dl class="project-meta" id="dash-meta">
+      <div><dt>Model</dt><dd data-field="model">—</dd></div>
+      <div><dt>Trained on</dt><dd data-field="training">—</dd></div>
+      <div><dt>Baseline</dt><dd data-field="baseline">—</dd></div>
+      <div><dt>Results updated</dt><dd data-field="updated">—</dd></div>
+    </dl>
+  </header>
+
+  <div id="dashboard" data-api={api}>
+    <div class="dash-status" id="dash-status" role="status" aria-live="polite">
+      <p class="dash-loading"><span class="spinner" aria-hidden="true"></span>Loading the latest forecasts and results…</p>
+    </div>
+
+    <div id="dash-body" hidden>
+      <section aria-labelledby="season-title">
+        <h2 id="season-title" class="dash-h2">Season so far</h2>
+        <p class="dash-lede" data-field="season-lede"></p>
+        <div class="metric-strip numeric" id="season-metrics"></div>
+      </section>
+
+      <section aria-labelledby="windows-title">
+        <h2 id="windows-title" class="dash-h2">By week</h2>
+        <p class="dash-lede">
+          Read the season total with the weeks beside it. The later windows have only a few games each, so one or two results can swing them either way.
+        </p>
+        <p class="scroll-hint" hidden>Scroll sideways to see every column →</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="windows-title">
+          <table class="wide-table dash-windows">
+            <thead>
+              <tr>
+                <th scope="col">Window</th>
+                <th scope="col">Scored</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Baseline accuracy</th>
+                <th scope="col">Brier score</th>
+                <th scope="col">Baseline Brier</th>
+                <th scope="col">Scores as of</th>
+              </tr>
+            </thead>
+            <tbody id="windows-body"></tbody>
+            <tfoot id="windows-foot"></tfoot>
+          </table>
+        </div>
+        <p class="table-note">
+          Accuracy: share of scored games where the pick (home if its win probability is at least 50%) won.
+          Brier score: mean squared error of the home win probability; lower is better.
+          <span data-field="holdout"></span>
+        </p>
+      </section>
+
+      <section aria-labelledby="games-title">
+        <h2 id="games-title" class="dash-h2">Every game</h2>
+        <p class="dash-lede">Games are listed by kickoff. Unscored games show why, and are never counted as misses.</p>
+        <div id="games"></div>
+      </section>
+
+      <section class="dash-about" aria-labelledby="about-title">
+        <h2 id="about-title" class="eyebrow">About this data</h2>
+        <ul id="dash-notes"></ul>
+        <p class="dash-attribution" data-field="attribution"></p>
+        <p class="dash-disclaimer" data-field="disclaimer"></p>
+      </section>
+    </div>
+  </div>
+
+  <AuthorFooter />
+</Base>
+
+<script>
+  type Baseline = { correct: number | null; accuracy: number | null; brier_score: number | null; log_loss: number | null };
+  type Summary = {
+    games: number; forecasts: number; scored: number; unscored: number; upcoming: number;
+    correct: number | null; accuracy: number | null; brier_score: number | null; log_loss: number | null;
+    baseline: Baseline | null; scores_as_of?: string | null;
+  };
+  type Game = {
+    away_team: string; home_team: string; kickoff: string; neutral_site: boolean;
+    home_win_probability: number | null; status: 'scored' | 'unscored' | 'upcoming' | string;
+    final_score?: { away: number; home: number }; correct?: boolean; reason?: string;
+  };
+  type Week = { window: string; label: string; scores_as_of: string | null; games: Game[] };
+  type Dashboard = {
+    generated_at: string; data_as_of: string; stale: boolean; season: number;
+    attribution: string; disclaimer: string; notes: string[];
+    model: {
+      model_id: string; type: string; training_seasons: string;
+      holdout: { season: number; games: number; brier_score: number | null; accuracy: number | null };
+      baseline: { description: string; holdout: { brier_score: number | null; accuracy: number | null } };
+    };
+    season_summary: { overall: Summary; windows: Record<string, Summary> };
+    weeks: Week[];
+  };
+
+  const root = document.getElementById('dashboard')!;
+  const statusBox = document.getElementById('dash-status')!;
+  const body = document.getElementById('dash-body')!;
+  const API = root.dataset.api!;
+
+  const DASH = '—';
+  const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  const pct = (v: number | null | undefined) => (isNum(v) ? `${(v * 100).toFixed(1)}%` : DASH);
+  const dec = (v: number | null | undefined, d = 3) => (isNum(v) ? v.toFixed(d) : DASH);
+  const et = (iso: string | null | undefined, opts: Intl.DateTimeFormatOptions) => {
+    if (!iso) return DASH;
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return DASH;
+    return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...opts }).format(date);
+  };
+  const stamp = (iso: string | null | undefined) =>
+    iso ? `${et(iso, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET` : DASH;
+  const day = (iso: string) => et(iso, { weekday: 'short', month: 'short', day: 'numeric' });
+
+  // Build elements with textContent only: API strings never become HTML.
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string | null, cls?: string) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  const setField = (name: string, text: string) => {
+    document.querySelectorAll<HTMLElement>(`[data-field="${name}"]`).forEach((n) => (n.textContent = text));
+  };
+
+  function showUnavailable(kind: 'unavailable' | 'busy' | 'offline') {
+    const messages = {
+      unavailable: 'The dashboard is temporarily unavailable. Please try again in a few minutes.',
+      busy: 'The dashboard is getting a lot of requests right now. Please try again in a moment.',
+      offline: "The dashboard couldn't be reached. Check your connection and try again.",
+    };
+    statusBox.replaceChildren();
+    const box = el('div', null, 'note warning dash-error');
+    box.append(el('span', 'Dashboard unavailable', 'eyebrow'), el('p', messages[kind]));
+    const actions = el('p', null, 'actions');
+    const retry = el('button', 'Try again', 'button');
+    retry.type = 'button';
+    retry.addEventListener('click', load);
+    const back = el('a', 'Read the case study instead', 'text-link');
+    back.href = '/projects/fbs-win-probability/';
+    actions.append(retry, back);
+    box.append(actions);
+    statusBox.append(box);
+    body.hidden = true;
+  }
+
+  function metric(value: string, label: string) {
+    const m = el('div', null, 'metric');
+    m.append(el('span', value, 'value'), el('span', label, 'metric-label'));
+    return m;
+  }
+
+  function renderSummary(d: Dashboard) {
+    const o = d.season_summary.overall;
+    const b = o.baseline;
+    setField(
+      'season-lede',
+      `${o.scored} of ${o.games} games scored so far. ${o.upcoming} upcoming, and ${o.unscored} could not be scored.`,
+    );
+    const strip = document.getElementById('season-metrics')!;
+    strip.replaceChildren(
+      metric(pct(o.accuracy), `Accuracy, ${o.correct ?? DASH} of ${o.scored} picks right (baseline ${pct(b?.accuracy)})`),
+      metric(dec(o.brier_score), `Brier score, lower is better (baseline ${dec(b?.brier_score)})`),
+      metric(String(o.forecasts), `Games with a forecast stored before kickoff, of ${o.games} listed`),
+      metric(String(o.upcoming), 'Upcoming games with a forecast, scored after they finish'),
+    );
+  }
+
+  function renderWindows(d: Dashboard) {
+    const tbody = document.getElementById('windows-body')!;
+    const rows = d.weeks.map((w) => {
+      const s = d.season_summary.windows[w.window];
+      const tr = el('tr');
+      const th = el('th', w.label);
+      th.scope = 'row';
+      tr.append(
+        th,
+        el('td', s ? String(s.scored) : DASH),
+        el('td', pct(s?.accuracy)),
+        el('td', pct(s?.baseline?.accuracy)),
+        el('td', dec(s?.brier_score)),
+        el('td', dec(s?.baseline?.brier_score)),
+        el('td', w.scores_as_of ? stamp(w.scores_as_of) : 'Pending'),
+      );
+      return tr;
+    });
+    tbody.replaceChildren(...rows);
+    const o = d.season_summary.overall;
+    const tr = el('tr');
+    const th = el('th', 'Season');
+    th.scope = 'row';
+    tr.append(
+      th,
+      el('td', String(o.scored)),
+      el('td', pct(o.accuracy)),
+      el('td', pct(o.baseline?.accuracy)),
+      el('td', dec(o.brier_score)),
+      el('td', dec(o.baseline?.brier_score)),
+      el('td', ''),
+    );
+    document.getElementById('windows-foot')!.replaceChildren(tr);
+    const h = d.model.holdout;
+    const bh = d.model.baseline.holdout;
+    setField(
+      'holdout',
+      `For reference, on the ${h.games}-game ${h.season} holdout the model scored ${pct(h.accuracy)} accuracy and a ${dec(h.brier_score)} Brier score, vs. ${pct(bh.accuracy)} and ${dec(bh.brier_score)} for the baseline.`,
+    );
+  }
+
+  const games = (n: number) => `${n} ${n === 1 ? 'game' : 'games'}`;
+
+  // Show a scroll hint only where a table is wider than its box.
+  function updateHints() {
+    document.querySelectorAll<HTMLElement>('.table-scroll').forEach((box) => {
+      const hint = box.previousElementSibling;
+      if (hint?.classList.contains('scroll-hint')) (hint as HTMLElement).hidden = box.scrollWidth <= box.clientWidth + 1;
+    });
+  }
+  window.addEventListener('resize', updateHints);
+  document.addEventListener('toggle', updateHints, true);
+
+  function matchup(g: Game) {
+    return g.neutral_site ? `${g.away_team} vs. ${g.home_team}` : `${g.away_team} at ${g.home_team}`;
+  }
+
+  function resultCell(g: Game) {
+    const td = el('td', null, 'dash-result');
+    if (g.status === 'scored' && g.final_score) {
+      const { away, home } = g.final_score;
+      const winner = home > away ? g.home_team : g.away_team;
+      const score = `${winner} ${Math.max(home, away)}–${Math.min(home, away)}`;
+      const tag = el('span', g.correct ? 'Right' : 'Wrong', g.correct ? 'tag right' : 'tag wrong');
+      td.append(el('span', score), tag);
+    } else if (g.status === 'upcoming') {
+      td.append(el('span', 'Upcoming', 'tag upcoming'));
+    } else {
+      td.append(el('span', 'Not scored', 'tag unscored'), el('span', g.reason || 'This game could not be scored.', 'dash-reason'));
+    }
+    return td;
+  }
+
+  function probCell(g: Game) {
+    const p = g.home_win_probability;
+    if (!isNum(p)) return el('td', 'No forecast', 'muted');
+    const td = el('td');
+    const pick = p >= 0.5 ? g.home_team : g.away_team;
+    const share = p >= 0.5 ? p : 1 - p;
+    td.append(el('span', `${pick} ${pct(share)}`));
+    return td;
+  }
+
+  function renderGames(d: Dashboard) {
+    const container = document.getElementById('games')!;
+    const blocks = d.weeks.map((w) => {
+      const s = d.season_summary.windows[w.window];
+      const details = el('details', null, 'dash-week');
+      if (s && s.upcoming > 0) details.open = true;
+      const summary = el('summary');
+      const counts = s
+        ? `${games(w.games.length)} · ${s.scored} scored${s.upcoming ? ` · ${s.upcoming} upcoming` : ''}${s.unscored ? ` · ${s.unscored} not scored` : ''}`
+        : games(w.games.length);
+      summary.append(el('span', w.label, 'dash-week-label'), el('span', counts, 'dash-week-count'));
+      details.append(summary);
+
+      details.append(el('p', 'Scroll sideways to see every column →', 'scroll-hint'));
+      const wrap = el('div', null, 'table-scroll');
+      wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-label', `${w.label} games`);
+      const table = el('table', null, 'dash-games');
+      const head = el('thead');
+      const hr = el('tr');
+      ['Matchup', 'Kickoff (ET)', 'Forecast pick', 'Result'].forEach((t) => {
+        const th = el('th', t);
+        th.scope = 'col';
+        hr.append(th);
+      });
+      head.append(hr);
+      const tb = el('tbody');
+      w.games.forEach((g) => {
+        const tr = el('tr');
+        const th = el('th', matchup(g));
+        th.scope = 'row';
+        tr.append(th, el('td', day(g.kickoff)), probCell(g), resultCell(g));
+        tb.append(tr);
+      });
+      table.append(head, tb);
+      wrap.append(table);
+      details.append(wrap);
+      if (w.scores_as_of) details.append(el('p', `Scores as of ${stamp(w.scores_as_of)}.`, 'table-note'));
+      return details;
+    });
+    container.replaceChildren(...blocks);
+  }
+
+  function renderMeta(d: Dashboard) {
+    setField('model', `${d.model.type[0].toUpperCase()}${d.model.type.slice(1)} · ID ${d.model.model_id}`);
+    setField('training', `${d.model.training_seasons.replace('-', '–')} seasons`);
+    setField('baseline', d.model.baseline.description);
+    setField('updated', stamp(d.data_as_of));
+    setField('attribution', d.attribution);
+    setField('disclaimer', d.disclaimer);
+    document.getElementById('dash-notes')!.replaceChildren(...(d.notes || []).map((n) => el('li', n)));
+  }
+
+  function render(d: Dashboard) {
+    renderMeta(d);
+    renderSummary(d);
+    renderWindows(d);
+    renderGames(d);
+    statusBox.replaceChildren();
+    if (d.stale) {
+      const box = el('div', null, 'note warning');
+      box.append(
+        el('span', 'Results may be out of date', 'eyebrow'),
+        el('p', `These results haven't refreshed in more than two days. The newest scores were fetched ${stamp(d.data_as_of)}.`),
+      );
+      statusBox.append(box);
+    }
+    body.hidden = false;
+    updateHints();
+  }
+
+  async function load() {
+    statusBox.replaceChildren();
+    const loading = el('p', null, 'dash-loading');
+    const spin = el('span', null, 'spinner');
+    spin.setAttribute('aria-hidden', 'true');
+    loading.append(spin, document.createTextNode('Loading the latest forecasts and results…'));
+    statusBox.append(loading);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    let data: Dashboard;
+    try {
+      const response = await fetch(API, { signal: controller.signal });
+      if (response.status === 429) return showUnavailable('busy');
+      if (!response.ok) return showUnavailable('unavailable');
+      data = (await response.json()) as Dashboard;
+    } catch {
+      return showUnavailable('offline');
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!data || !Array.isArray(data.weeks) || !data.season_summary?.overall || !data.model) {
+      return showUnavailable('unavailable');
+    }
+    try {
+      render(data);
+    } catch {
+      showUnavailable('unavailable');
+    }
+  }
+
+  load();
+</script>
