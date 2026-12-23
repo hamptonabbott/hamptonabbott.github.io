@@ -1,0 +1,750 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/case.css';
+import { links } from '../../data/site';
+import AuthorFooter from '../../components/AuthorFooter.astro';
+---
+<Base
+  title="Credit-Risk Default Prediction | Hampton Abbott"
+  description="An independent analysis by Hampton Abbott of default risk, model performance, and lending decisions across 1,345,310 completed Lending Club loans."
+  image="/assets/images/credit-risk.jpg"
+>
+
+
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/#work">← All work</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Credit-risk analysis</span>
+  </nav>
+
+  <header class="case-hero">
+    <div>
+      <p class="eyebrow">Financial analytics · Independent project</p>
+      <h1>Credit-Risk Default Prediction</h1>
+
+      <p class="intro">
+        How well can borrower information identify default risk,
+        and what does a lender give up when it flags a good borrower?
+      </p>
+
+      <div class="actions">
+        <a class="button"
+           href={links.creditDashboard}>
+          Live dashboard ↗
+        </a>
+        <a class="button outline"
+           href={links.creditCode}>
+          View code ↗
+        </a>
+        <a class="text-link" href="#results">Jump to results ↓</a>
+      </div>
+    </div>
+
+    <dl class="project-meta">
+      <div>
+        <dt>Analyst</dt>
+        <dd>Hampton Abbott</dd>
+      </div>
+      <div>
+        <dt>Data source</dt>
+        <dd>Lending Club via Kaggle · 2007–2018</dd>
+      </div>
+      <div>
+        <dt>Methods</dt>
+        <dd>Gradient boosting · ROC-AUC · KS</dd>
+      </div>
+      <div>
+        <dt>Tools</dt>
+        <dd>Python · SQL · scikit-learn · Tableau</dd>
+      </div>
+    </dl>
+  </header>
+
+  <div class="metric-strip numeric" role="group" aria-label="Project results">
+    <div class="metric">
+      <span class="value">1.35M</span>
+      <span class="metric-label">Completed loans</span>
+    </div>
+    <div class="metric">
+      <span class="value">19.96%</span>
+      <span class="metric-label">Overall default rate</span>
+    </div>
+    <div class="metric">
+      <span class="value">0.716</span>
+      <span class="metric-label">Best model ROC-AUC</span>
+    </div>
+    <div class="metric">
+      <span class="value">0.314</span>
+      <span class="metric-label">KS statistic</span>
+    </div>
+  </div>
+
+  <aside class="executive" aria-labelledby="executive-title">
+    <p class="eyebrow">Executive summary</p>
+    <h2 id="executive-title">
+      Borrower information alone matched the lender's own
+      sub-grade ranking.
+    </h2>
+    <p class="summary">
+      A model excluding grade and interest rate achieved
+      <strong>0.694 ROC-AUC</strong>, compared with
+      <strong>0.691</strong> for the lender's ranking.
+      Gradient boosting performed best overall at 0.716.
+      At a 0.5 threshold, it identified 68% of defaults while
+      flagging 36% of good loans. The financial consequences
+      of those two errors matter when selecting a threshold.
+    </p>
+  </aside>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Case study navigation">
+
+      <nav class="toc" aria-label="On this page">
+        <p class="eyebrow">On this page</p>
+        <ol class="toc-list">
+          <li><a href="#question"><span>01</span>Question</a></li>
+          <li><a href="#data"><span>02</span>Data</a></li>
+          <li><a href="#approach"><span>03</span>Approach</a></li>
+          <li><a href="#results"><span>04</span>Results</a></li>
+          <li><a href="#limitations"><span>05</span>Limitations</a></li>
+          <li><a href="#next"><span>06</span>What I'd do next</a></li>
+          <li><a href="#links"><span>07</span>Links</a></li>
+        </ol>
+
+        <div class="sidebar-resources">
+          <p class="eyebrow">Project resources</p>
+          <a class="text-link"
+             href={links.creditDashboard}>
+            Live dashboard ↗
+          </a>
+          <a class="text-link"
+             href={links.creditCode}>
+            Project code ↗
+          </a>
+        </div>
+      </nav>
+
+      <details class="mobile-toc">
+        <summary>On this page · 7 sections</summary>
+        <nav aria-label="Mobile table of contents">
+          <ol class="toc-list">
+            <li><a href="#question"><span>01</span>Question</a></li>
+            <li><a href="#data"><span>02</span>Data</a></li>
+            <li><a href="#approach"><span>03</span>Approach</a></li>
+            <li><a href="#results"><span>04</span>Results</a></li>
+            <li><a href="#limitations"><span>05</span>Limitations</a></li>
+            <li><a href="#next"><span>06</span>What I'd do next</a></li>
+            <li><a href="#links"><span>07</span>Links</a></li>
+          </ol>
+        </nav>
+      </details>
+    </aside>
+
+    <article class="article" aria-label="Credit-Risk Default Prediction case study">
+
+      <section id="question" aria-labelledby="question-title">
+        <h2 id="question-title">
+          <span class="section-index">01</span>Question
+        </h2>
+
+        <p class="question">
+          Can a model identify default risk as effectively as
+          the lender's own ranking without using loan grade
+          or interest rate?
+        </p>
+
+        <p>
+          A lender faces two different costs when making a credit
+          decision. Missing a default puts principal at risk.
+          Rejecting someone who would have repaid the loan
+          means giving up interest income.
+        </p>
+
+        <p>
+          I examined how risk varies across loan characteristics,
+          how closely pricing follows observed defaults, and how
+          borrower information compares with the lender's existing
+          credit ranking.
+        </p>
+      </section>
+
+      <section id="data" aria-labelledby="data-title">
+        <h2 id="data-title">
+          <span class="section-index">02</span>Data
+        </h2>
+
+        <p>
+          I used Lending Club accepted-loan data from Kaggle,
+          covering 2007 through 2018. The analysis includes only
+          loans with a completed outcome.
+        </p>
+
+        <dl class="data-list numeric">
+          <div>
+            <dt>Source</dt>
+            <dd>Lending Club accepted loans · Kaggle</dd>
+          </div>
+          <div>
+            <dt>Coverage</dt>
+            <dd>2007–2018</dd>
+          </div>
+          <div>
+            <dt>Population</dt>
+            <dd>1,345,310 completed loans</dd>
+          </div>
+          <div>
+            <dt>Repaid outcome</dt>
+            <dd>Fully Paid</dd>
+          </div>
+          <div>
+            <dt>Default outcome</dt>
+            <dd>Charged Off</dd>
+          </div>
+          <div>
+            <dt>Overall default rate</dt>
+            <dd>19.96%</dd>
+          </div>
+        </dl>
+
+        <div class="note">
+          <span class="eyebrow">Scope of the analysis</span>
+          <p>
+            Loans still in repayment were excluded.
+            The results describe completed loans and should
+            be interpreted with the partial censoring of
+            recent cohorts in mind.
+          </p>
+        </div>
+      </section>
+
+      <section id="approach" aria-labelledby="approach-title">
+        <h2 id="approach-title">
+          <span class="section-index">03</span>Approach
+        </h2>
+
+        <p>
+          The project combines relational data analysis,
+          predictive modeling, and an interactive Tableau dashboard.
+        </p>
+
+        <ol class="method-list">
+          <li>
+            <span class="step">01</span>
+            <div>
+              <strong>Organize and query the loan data</strong>
+              <p>
+                I structured the loan records in a normalized SQL
+                schema and used joins, aggregations, and window
+                functions to examine completed outcomes.
+              </p>
+            </div>
+          </li>
+
+          <li>
+            <span class="step">02</span>
+            <div>
+              <strong>Examine risk across loan characteristics</strong>
+              <p>
+                I compared default rates across loan grades, terms,
+                purposes, and employment lengths. I also examined
+                average interest rates alongside observed defaults.
+              </p>
+            </div>
+          </li>
+
+          <li>
+            <span class="step">03</span>
+            <div>
+              <strong>Evaluate model discrimination</strong>
+              <p>
+                I evaluated predictive performance using ROC-AUC
+                and the Kolmogorov–Smirnov statistic.
+                Gradient boosting produced the strongest reported
+                performance.
+              </p>
+            </div>
+          </li>
+
+          <li>
+            <span class="step">04</span>
+            <div>
+              <strong>Benchmark against the lender's ranking</strong>
+              <p>
+                I excluded grade and interest rate from a borrower-only
+                model and compared its ROC-AUC with the lender's
+                own sub-grade ranking.
+              </p>
+            </div>
+          </li>
+
+          <li>
+            <span class="step">05</span>
+            <div>
+              <strong>Examine the classification threshold</strong>
+              <p>
+                I evaluated the share of defaults identified and the
+                share of good loans incorrectly flagged at a
+                classification threshold of 0.5.
+              </p>
+            </div>
+          </li>
+
+          <li>
+            <span class="step">06</span>
+            <div>
+              <strong>Make the analysis explorable</strong>
+              <p>
+                I built an interactive Tableau dashboard for
+                examining the loan data and analytical findings.
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="note">
+          <span class="eyebrow">How the models were validated</span>
+          <p>
+            I held out a random 20% of loans as a test set, stratified
+            so both sets keep the 19.96% default rate, with a fixed
+            seed so the split is reproducible. The split is random,
+            not by issue date. Scaling for the logistic model was
+            fitted on the training loans only, and class weights
+            handled the imbalance, so all 1.35 million loans stayed in.
+          </p>
+          <p>
+            Both models used scikit-learn's default settings, with no
+            tuning and no separate validation set: I compared them on
+            the same held-out loans, which are also the loans the
+            lender's sub-grade ranking was scored on. Every feature is
+            known when a loan is issued: amount, term, purpose,
+            interest rate, grade, income, employment length, home
+            ownership, debt-to-income and FICO at issue. The 0.716
+            model uses all of them; the 0.694 borrower-only model
+            drops grade and interest rate.
+          </p>
+        </div>
+      </section>
+
+      <section id="results" aria-labelledby="results-title">
+        <h2 id="results-title">
+          <span class="section-index">04</span>Results
+        </h2>
+
+        <h3>Default risk rises with every loan grade.</h3>
+
+        <p>
+          Among completed loans, the default rate increased from
+          <strong>6.0% for grade A</strong> to
+          <strong>49.9% for grade G.</strong>
+          Every successive grade had a higher observed default rate.
+        </p>
+
+        <figure class="chart">
+          <div class="chart-head">
+            <h4>Default rate by loan grade</h4>
+            <span>Completed loans · %</span>
+          </div>
+
+          <svg viewBox="0 0 440 316" role="img"
+               aria-labelledby="grade-title grade-desc">
+            <title id="grade-title">Lending Club default rates by grade</title>
+            <desc id="grade-desc">
+              Default rates by grade. A 6.0 percent, B 13.4 percent,
+              C 22.4 percent, D 30.4 percent, E 38.5 percent,
+              F 45.2 percent and G 49.9 percent.
+              A zero baseline is used. An accessible data table follows.
+            </desc>
+
+            <g stroke="#BCCBC0" stroke-width="1">
+              <path d="M40 32H422 M40 80H422 M40 128H422
+                       M40 176H422 M40 224H422 M40 272H422"/>
+            </g>
+            <g fill="#53625B" font-size="13" text-anchor="end">
+              <text x="32" y="36">50%</text>
+              <text x="32" y="84">40%</text>
+              <text x="32" y="132">30%</text>
+              <text x="32" y="180">20%</text>
+              <text x="32" y="228">10%</text>
+              <text x="32" y="276">0%</text>
+            </g>
+
+            <g fill="#145540">
+              <rect x="52" y="243.2" width="35" height="28.8"/>
+              <rect x="105" y="207.68" width="35" height="64.32"/>
+              <rect x="158" y="164.48" width="35" height="107.52"/>
+              <rect x="211" y="126.08" width="35" height="145.92"/>
+              <rect x="264" y="87.2" width="35" height="184.8"/>
+              <rect x="317" y="55.04" width="35" height="216.96"/>
+            </g>
+            <rect x="370" y="32.48" width="35" height="239.52" fill="#953E29"/>
+
+            <g font-size="14" fill="#182822" font-weight="600" text-anchor="middle">
+              <text x="69.5" y="235">6.0</text>
+              <text x="122.5" y="199">13.4</text>
+              <text x="175.5" y="156">22.4</text>
+              <text x="228.5" y="118">30.4</text>
+              <text x="281.5" y="79">38.5</text>
+              <text x="334.5" y="47">45.2</text>
+              <text x="387.5" y="24" fill="#953E29">49.9</text>
+            </g>
+
+            <path d="M40 272H422" stroke="#53625B" stroke-width="1.2"/>
+            <g font-size="15" fill="#182822" font-weight="600" text-anchor="middle">
+              <text x="69.5" y="296">A</text>
+              <text x="122.5" y="296">B</text>
+              <text x="175.5" y="296">C</text>
+              <text x="228.5" y="296">D</text>
+              <text x="281.5" y="296">E</text>
+              <text x="334.5" y="296">F</text>
+              <text x="387.5" y="296">G</text>
+            </g>
+          </svg>
+
+          <figcaption>
+            <strong>Figure 1.</strong> The share of completed loans
+            charged off within each loan grade.
+            Source: Lending Club, 2007–2018, via Kaggle.
+          </figcaption>
+        </figure>
+
+        <table>
+          <caption>Table 1. Default rates by loan grade</caption>
+          <thead>
+            <tr>
+              <th scope="col">Loan grade</th>
+              <th scope="col">Default rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">A</th><td>6.0%</td></tr>
+            <tr><th scope="row">B</th><td>13.4%</td></tr>
+            <tr><th scope="row">C</th><td>22.4%</td></tr>
+            <tr><th scope="row">D</th><td>30.4%</td></tr>
+            <tr><th scope="row">E</th><td>38.5%</td></tr>
+            <tr><th scope="row">F</th><td>45.2%</td></tr>
+            <tr class="highlight"><th scope="row">G</th><td>49.9%</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">Overall</th><td>19.96%</td></tr>
+          </tfoot>
+        </table>
+
+        <h3>Borrower information matched the lender's ranking.</h3>
+
+        <p>
+          The borrower-only model excluded grade and interest rate.
+          Its ROC-AUC was 0.694, compared with 0.691 for the lender's
+          sub-grade ranking. Gradient boosting delivered the strongest
+          reported performance overall.
+        </p>
+
+        <table>
+          <caption>Table 2. Ranking performance</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model or ranking</th>
+              <th scope="col">ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Lender sub-grade ranking</th>
+              <td>0.691</td>
+            </tr>
+            <tr>
+              <th scope="row">Borrower-only model</th>
+              <td>0.694</td>
+            </tr>
+            <tr class="best">
+              <th scope="row">Gradient boosting</th>
+              <td>0.716</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <span class="eyebrow">Benchmark interpretation</span>
+          <p>
+            The borrower-only model and lender ranking differ by
+            <strong>0.003 ROC-AUC</strong>. Their reported ranking
+            performance is comparable. These point estimates alone
+            do not establish a statistically significant improvement.
+          </p>
+        </div>
+
+        <h3>Which characteristics mattered most?</h3>
+
+        <p>
+          The leading risk drivers included loan grade, a 60-month
+          term, interest rate, FICO, and debt-to-income ratio.
+          Higher FICO was protective.
+        </p>
+
+        <ul class="driver-list">
+          <li><strong>Loan characteristics</strong> — Grade, 60-month term, interest rate</li>
+          <li><strong>Borrower characteristics</strong> — FICO and debt-to-income ratio</li>
+        </ul>
+
+        <div class="tradeoff" aria-labelledby="tradeoff-title">
+          <p class="eyebrow">The lending decision</p>
+          <h3 id="tradeoff-title">Two ways to get it wrong.</h3>
+
+          <p class="intro">
+            At a classification threshold of 0.5, the strongest
+            model identifies a majority of defaults while
+            incorrectly flagging more than a third of good loans.
+          </p>
+
+          <div class="trade-grid numeric">
+            <div class="trade">
+              <span class="value">68%</span>
+              <strong>Of defaults identified</strong>
+              <p>
+                The remaining 32% of defaults are missed.
+                Those errors expose the lender to a loss of principal.
+              </p>
+            </div>
+
+            <div class="trade">
+              <span class="value">36%</span>
+              <strong>Of good loans flagged</strong>
+              <p>
+                These borrowers ultimately repaid their loans.
+                Rejecting them would cost the lender interest income.
+              </p>
+            </div>
+          </div>
+
+          <figure>
+            <svg viewBox="0 0 460 230" role="img"
+                 aria-labelledby="threshold-title threshold-desc">
+              <title id="threshold-title">Classification outcomes by actual loan class</title>
+              <desc id="threshold-desc">
+                Of actual defaults, 68 percent were flagged
+                and 32 percent were missed. Of actual good loans,
+                36 percent were incorrectly flagged and 64 percent
+                were not flagged.
+              </desc>
+
+              <g fill="#FFFEFA" font-size="15" font-weight="600">
+                <text x="8" y="20">Actual defaults</text>
+                <text x="8" y="125">Actual good loans</text>
+              </g>
+
+              <rect x="8" y="34" width="444" height="42" fill="#425B50"/>
+              <rect x="8" y="34" width="301.92" height="42" fill="#D6EBDD"/>
+
+              <rect x="8" y="139" width="444" height="42" fill="#425B50"/>
+              <rect x="8" y="139" width="159.84" height="42" fill="#F5C2B0"/>
+
+              <g text-anchor="middle" font-size="14" font-weight="700">
+                <text x="158.96" y="60" fill="#182822">68% flagged</text>
+                <text x="380.96" y="60" fill="#FFFFFF">32% missed</text>
+                <text x="87.92" y="165" fill="#182822">36% flagged</text>
+                <text x="309.92" y="165" fill="#FFFFFF">64% not flagged</text>
+              </g>
+
+              <g fill="#D9E2DC" font-size="13">
+                <text x="8" y="211">0%</text>
+                <text x="230" y="211" text-anchor="middle">50%</text>
+                <text x="452" y="211" text-anchor="end">100%</text>
+              </g>
+            </svg>
+
+            <figcaption>
+              Figure 2. Classification outcomes at a 0.5 threshold.
+              Percentages are calculated separately within each
+              actual loan class. The unflagged proportions are
+              the complements of the reported rates.
+            </figcaption>
+          </figure>
+
+          <p class="conclusion">
+            <strong>The business implication</strong><br>
+            Choosing a threshold depends on the relative financial
+            cost of these two errors. The reported classification
+            rates alone cannot determine which threshold
+            would maximize lender returns.
+          </p>
+        </div>
+
+        <h3>Interest rates and observed default rates diverge across grades.</h3>
+
+        <p>
+          Grade A was the only grade where the average interest
+          rate exceeded the observed default rate. Grade G loans
+          charged an average of 27.7% against a 49.9% default rate.
+        </p>
+
+        <table>
+          <caption>Table 3. Pricing and observed defaults</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grade</th>
+              <th scope="col">Avg. interest</th>
+              <th scope="col">Default rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">A</th>
+              <td>7.1%</td>
+              <td>6.0%</td>
+            </tr>
+            <tr class="highlight">
+              <th scope="row">G</th>
+              <td>27.7%</td>
+              <td>49.9%</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="small muted">
+          Average interest rates and the proportion of loans
+          charged off measure different things. Comparing these
+          percentages does not establish profitability or
+          expected financial loss.
+        </p>
+
+        <h3>Three additional risk patterns.</h3>
+
+        <ul class="findings numeric">
+          <li>
+            <span class="finding-value">20.5% to 27.5%</span>
+            <strong>Longer loan terms carried higher risk.</strong>
+            <p>
+              Among grade C loans, the default rate was 20.5%
+              for 36-month terms and 27.5% for 60-month terms.
+              Longer terms carried higher observed risk within
+              every grade.
+            </p>
+          </li>
+
+          <li>
+            <span class="finding-value">29.7%</span>
+            <strong>Small-business loans had the highest default rate.</strong>
+            <p>
+              Small-business loans were the riskiest purpose
+              among the categories examined.
+            </p>
+          </li>
+
+          <li>
+            <span class="finding-value">20.5% to 18.8%</span>
+            <strong>Employment length showed relatively little variation.</strong>
+            <p>
+              Default rates moved from 20.5% to 18.8%
+              across employment lengths from zero to ten
+              or more years.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="limitations" aria-labelledby="limitations-title">
+        <h2 id="limitations-title">
+          <span class="section-index">05</span>Limitations
+        </h2>
+
+        <div class="note warning">
+          <span class="eyebrow">Partially censored cohorts</span>
+          <p>
+            Recent cohorts include only loans that had reached
+            a completed outcome. Loans still in repayment
+            were excluded.
+          </p>
+        </div>
+
+        <p>
+          The completed loans in recent cohorts may not represent
+          the eventual outcomes of every loan originated in
+          those periods. This limits how confidently the observed
+          default rates can be generalized to all loans
+          from those cohorts.
+        </p>
+
+        <p>
+          The test set is a random sample, so it includes loans
+          from the same years as the training data. A lender would
+          score future loans, so these results likely overstate
+          performance on new originations. The models were also
+          compared on the test set itself, and missing values were
+          filled with medians from the full dataset before the
+          split, a small leak I would move inside the pipeline.
+        </p>
+      </section>
+
+      <section id="next" aria-labelledby="next-title">
+        <h2 id="next-title">
+          <span class="section-index">06</span>What I'd do next
+        </h2>
+
+        <ol class="method-list">
+          <li>
+            <span class="step">01</span>
+            <div>
+              <strong>Test on later loans</strong>
+              <p>
+                Train on earlier issue years and test on later ones,
+                to see how the model holds up on loans it would
+                actually be asked to score.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step">02</span>
+            <div>
+              <strong>Add a separate validation set</strong>
+              <p>
+                Tune and choose models on a validation set, and keep
+                the test set for a single final check.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step">03</span>
+            <div>
+              <strong>Choose the threshold by dollar cost</strong>
+              <p>
+                Estimate the principal lost on a missed default and the
+                interest given up on a rejected good loan, then pick the
+                threshold with the lowest expected cost. That answers
+                the question a fixed 0.5 threshold can't.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="links" aria-labelledby="links-title">
+        <h2 id="links-title">
+          <span class="section-index">07</span>Links
+        </h2>
+
+        <ul class="resources">
+          <li>
+            <a href={links.creditDashboard}>
+              Explore the live Tableau dashboard
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={links.creditCode}>
+              Review the project code
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={links.creditData}>
+              Original Lending Club dataset on Kaggle
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+    </article>
+  </div>
+
+  <AuthorFooter />
+</Base>

@@ -1,0 +1,63 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CaseStudyFrame from '../../../components/CaseStudyFrame.astro';
+import AuthorFooter from '../../../components/AuthorFooter.astro';
+import { fbs } from '../../../data/site';
+import '../../../styles/case.css';
+import '../../../styles/prose.css';
+
+const live = fbs.status === 'live';
+const actions = [
+  ...(fbs.dashboard ? [{ label: 'Live dashboard →', href: fbs.dashboard, primary: true }] : []),
+  { label: 'Code ↗', href: fbs.code, primary: !fbs.dashboard },
+];
+---
+<Base
+  title="FBS Win Probability Pipeline | Hampton Abbott"
+  description="A serverless AWS pipeline that publishes win probabilities for every game between two FBS teams, weekly in the regular season and twice a week in the postseason, with strict pre-kickoff data controls."
+>
+  <CaseStudyFrame
+    eyebrow="Sports analytics & engineering"
+    title="FBS Win Probability Pipeline"
+    intro="Can a prediction be trusted before kickoff?"
+    meta={[
+      { label: 'Ownership', value: 'Four-person course project · DTSC 3601/3602 · I designed and built the codebase' },
+      { label: 'Methods', value: 'Chronological splits · SHA-256 integrity checks · Drift monitoring · Home-win-rate baseline' },
+      { label: 'Tools', value: 'Python · scikit-learn · AWS (Lambda, Step Functions, S3, Athena, SageMaker)' },
+      { label: 'Status', value: live ? 'Running live through the national championship' : 'Completed its first season' },
+    ]}
+    actions={actions}
+    toc={[]}
+    crumb="FBS Win Probability Pipeline"
+  >
+    <p>
+      A serverless AWS pipeline that publishes win probabilities for every game between two FBS teams, weekly during the regular season and twice a week (Monday and Thursday) through the postseason.
+      Versioned data snapshots with SHA-256 integrity checks, chronological splits and strict pre-kickoff
+      data cutoffs keep every prediction tied to information available before the game.
+    </p>
+    <p>
+      It runs on its own in AWS. EventBridge Scheduler and Step Functions orchestrate Lambda jobs that capture
+      data, score games and check results daily. Data lives in a private S3 bucket, CloudWatch alarms send email
+      alerts through SNS, and everything is deployed with CloudFormation.
+    </p>
+    <p>
+      Since December 21, 2026, scoring is limited to a model version I've approved in SageMaker Model Registry. A SageMaker
+      training job independently reproduced the model: across 776 predictions (the 740-game holdout plus the
+      first postseason run), the two never differed by more than 2.2e-16, and the holdout scores matched exactly.
+    </p>
+    <p>
+      Drift and performance monitoring run after every scoring run. An alert means investigate, not retrain
+      automatically.
+    </p>
+    <p>
+      This is a demonstration project: forecasts are stored before kickoff, but the original publication dates
+      of the historical data can't be verified.
+    </p>
+    <p>
+      <a href="/projects/fbs-win-probability/dashboard/">Live dashboard</a>: every forecast since Week 13, scored
+      against final results.
+    </p>
+    <p class="placeholder">[Full case study: publishes January 8–15. Final season numbers: January 26–28.]</p>
+  </CaseStudyFrame>
+  <AuthorFooter />
+</Base>

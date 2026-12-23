@@ -1,0 +1,79 @@
+---
+// Shared frame for case studies and reports: breadcrumb, header, metric strip,
+// sticky contents (built from the page's ## headings) and the reading column.
+import type { Action, MetaRow, Metric } from '../data/caseStudies';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  meta: MetaRow[];
+  metrics?: Metric[];
+  actions: Action[];
+  toc: { slug: string; text: string }[];
+  crumb: string;
+  /** false for hand-built pages that use numbered <section> blocks instead of Markdown. */
+  prose?: boolean;
+}
+const { eyebrow, title, intro, meta, metrics = [], actions, toc, crumb, prose = true } = Astro.props;
+const external = (href: string) => href.startsWith('http');
+---
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="/#work">← All work</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{crumb}</span>
+</nav>
+
+<header class="case-hero">
+  <div>
+    <p class="eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    {intro && <p class="intro">{intro}</p>}
+    <div class="actions">
+      {actions.map((a) => (
+        <a class={a.primary ? 'button' : 'text-link'} href={a.href} rel={external(a.href) ? 'noopener' : undefined}>{a.label}</a>
+      ))}
+    </div>
+  </div>
+  <dl class="project-meta">
+    {meta.map((m) => (
+      <div><dt>{m.label}</dt><dd>{m.value}</dd></div>
+    ))}
+  </dl>
+</header>
+
+{metrics.length > 0 && (
+  <div class="metric-strip numeric" role="group" aria-label="Project results">
+    {metrics.map((m) => (
+      <div class="metric"><span class="value">{m.value}</span><span class="metric-label">{m.label}</span></div>
+    ))}
+  </div>
+)}
+
+<slot name="summary" />
+
+<div class="layout prose-layout">
+  <aside class="sidebar" aria-label="Case study navigation">
+    {toc.length > 1 && (
+      <nav class="toc" aria-label="On this page">
+        <p class="eyebrow">On this page</p>
+        <ol class="toc-list">
+          {toc.map((h, i) => (<li><a href={`#${h.slug}`}><span>{String(i + 1).padStart(2, '0')}</span>{h.text}</a></li>))}
+        </ol>
+      </nav>
+    )}
+    {toc.length > 1 && (
+      <details class="mobile-toc">
+        <summary>On this page · {toc.length} sections</summary>
+        <nav aria-label="Mobile table of contents">
+          <ol class="toc-list">
+            {toc.map((h, i) => (<li><a href={`#${h.slug}`}><span>{String(i + 1).padStart(2, '0')}</span>{h.text}</a></li>))}
+          </ol>
+        </nav>
+      </details>
+    )}
+  </aside>
+  <article class={prose ? 'article prose' : 'article'}>
+    <slot />
+  </article>
+</div>

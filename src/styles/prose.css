@@ -1,0 +1,27 @@
+/* Long-form Markdown inside the case-study reading column. */
+.prose > :first-child { margin-top:0; }
+.prose h2 { margin:56px 0 20px; padding-top:28px; border-top:1px solid var(--strong); scroll-margin-top:104px; }
+.prose > h2:first-child { border-top:0; padding-top:0; }
+.prose h3 { margin:36px 0 14px; font-size:clamp(24px,2.4vw,30px); scroll-margin-top:104px; }
+.prose h4 { margin:28px 0 10px; font-size:22px; }
+.prose p, .prose ul, .prose ol, .prose blockquote, .prose table, .prose pre { margin-top:0; margin-bottom:18px; }
+.prose ul, .prose ol { padding-left:1.3em; }
+.prose li + li { margin-top:6px; }
+.prose a { color:var(--green); font-weight:500; }
+.prose a:hover { color:var(--red); }
+.prose img { display:block; max-width:100%; height:auto; margin:28px 0; background:var(--white); border:1px solid var(--line); }
+.prose hr { border:0; border-top:1px solid var(--line); margin:36px 0; }
+.prose blockquote { border-left:3px solid var(--green); background:var(--sage); padding:16px 20px; }
+.prose blockquote p:last-child { margin-bottom:0; }
+.prose code { font-size:.9em; background:var(--sage); padding:1px 5px; border-radius:3px; }
+.prose pre { overflow-x:auto; background:var(--ink); color:var(--paper); padding:16px; border-radius:3px; font-size:14px; }
+.prose pre code { background:none; padding:0; }
+.prose table { display:block; overflow-x:auto; }
+.prose em { font-style:italic; }
+.part-label { margin:64px 0 8px; }
+/* Long URLs and inline code wrap instead of pushing the page sideways on phones. */
+.prose a, .prose code { overflow-wrap:anywhere; word-break:break-word; }
+
+/* Wide equations scroll inside their own box on small screens. */
+.katex-display { overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+.katex { white-space:normal; }
