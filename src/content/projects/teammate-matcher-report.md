@@ -666,7 +666,7 @@ formation specific).
 
 | Metric | Definition | Direction |
 |---|---|---|
-| Intra-team Skill Variance | Mean (over teams) of std. dev. of skill ratings within the team | ↕ context-dependent (low = homogeneous, high = diverse) |
+| Intra-team Skill Variance | Mean (over teams) of std. dev. of skill ratings within the team | ↕︎ context-dependent (low = homogeneous, high = diverse) |
 | Schedule Overlap | Mean Jaccard similarity of availability vectors across all within-team pairs | ↑ higher = better |
 | Skill Coverage | Mean (over teams) of # skill dimensions where ≥1 team member scores ≥ 3/5 (normalized ≥ 0.5) | ↑ higher = better |
 
@@ -682,7 +682,7 @@ similarity models (fixed to target deployment scale of 3–5 per team) and
 $k = 8$ for GMM (auto-selected by BIC on skill features, with the same
 scale in mind). `random_state = 42` throughout.
 
-| Model | k | Team Sizes | Silhouette ↑ | Davies-Bouldin ↓ | Calinski-Harabasz ↑ | Skill Variance ↕ | Schedule Overlap ↑ | Skill Coverage ↑ |
+| Model | k | Team Sizes | Silhouette ↑ | Davies-Bouldin ↓ | Calinski-Harabasz ↑ | Skill Variance ↕︎ | Schedule Overlap ↑ | Skill Coverage ↑ |
 |---|---|---|---|---|---|---|---|---|
 | K-Means | 8 | 2–10 | 0.0944 | 1.5135 | 3.1690 | 0.1969 | **0.6278** | **7.875** |
 | Agglomerative (Ward) | 8 | 2–7 | 0.0938 | 1.5959 | 3.1640 | 0.2042 | 0.6174 | 7.75 |
