@@ -31,7 +31,7 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
     ],
     actions: [
       { label: 'Technical report →', href: '/projects/home-field-advantage-report/', primary: true },
-      { label: 'Code ↗', href: links.homeFieldCode },
+      { label: 'Code ↗︎', href: links.homeFieldCode },
     ],
   },
   'predicting-the-madness-report': {
@@ -42,7 +42,7 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
     ],
     actions: [
       { label: '← Case study', href: '/projects/predicting-the-madness/', primary: true },
-      { label: 'Code ↗', href: links.madnessCode },
+      { label: 'Code ↗︎', href: links.madnessCode },
     ],
   },
   'home-field-advantage-report': {
@@ -53,7 +53,7 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
     ],
     actions: [
       { label: '← Case study', href: '/projects/home-field-advantage/', primary: true },
-      { label: 'Code ↗', href: links.homeFieldCode },
+      { label: 'Code ↗︎', href: links.homeFieldCode },
     ],
   },
   'teammate-matcher-report': {
@@ -64,7 +64,7 @@ export const caseStudies: Record<string, CaseStudyConfig> = {
     ],
     actions: [
       { label: '← Teamora case study', href: '/projects/teamora/', primary: true },
-      { label: 'Research code ↗', href: links.teamoraResearchCode },
+      { label: 'Research code ↗︎', href: links.teamoraResearchCode },
     ],
   },
 };

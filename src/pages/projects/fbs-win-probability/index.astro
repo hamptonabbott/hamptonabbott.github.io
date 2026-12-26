@@ -9,7 +9,7 @@ import '../../../styles/prose.css';
 const live = fbs.status === 'live';
 const actions = [
   ...(fbs.dashboard ? [{ label: 'Live dashboard →', href: fbs.dashboard, primary: true }] : []),
-  { label: 'Code ↗', href: fbs.code, primary: !fbs.dashboard },
+  { label: 'Code ↗︎', href: fbs.code, primary: !fbs.dashboard },
 ];
 ---
 <Base
