@@ -14,7 +14,7 @@ const actions = [
 ---
 <Base
   title="FBS Win Probability Pipeline | Hampton Abbott"
-  description="A serverless AWS pipeline that publishes win probabilities for every game between two FBS teams, weekly in the regular season and twice a week in the postseason, with strict pre-kickoff data controls."
+  description="A serverless AWS pipeline that publishes win probabilities for every game between two FBS teams, weekly from Week 13 of the regular season and twice a week in the postseason, with strict pre-kickoff data controls."
 >
   <CaseStudyFrame
     eyebrow="Sports analytics & engineering"
@@ -31,14 +31,20 @@ const actions = [
     crumb="FBS Win Probability Pipeline"
   >
     <p>
-      A serverless AWS pipeline that publishes win probabilities for every game between two FBS teams, weekly during the regular season and twice a week (Monday and Thursday) through the postseason.
+      A serverless AWS pipeline that publishes win probabilities for every game between two FBS teams, weekly from Week 13 of the regular season and twice a week (Monday and Thursday) through the postseason.
       Versioned data snapshots with SHA-256 integrity checks, chronological splits and strict pre-kickoff
       data cutoffs keep every prediction tied to information available before the game.
     </p>
     <p>
-      It runs on its own in AWS. EventBridge Scheduler and Step Functions orchestrate Lambda jobs that capture
-      data, score games and check results daily. Data lives in a private S3 bucket, CloudWatch alarms send email
-      alerts through SNS, and everything is deployed with CloudFormation.
+      The first live forecasts, in Week 13, were started by hand. Since Week 14, EventBridge Scheduler has
+      started the forecast runs on its own, and Step Functions coordinates the Lambda jobs that capture data and
+      score games. Since mid-December, a separate daily job has collected final scores and graded the forecasts.
+      Data lives in a private S3 bucket, CloudWatch alarms email an alert through SNS when a run fails or errors,
+      and everything is deployed with CloudFormation.
+    </p>
+    <p>
+      Athena was used once, to build and cross-check the historical training features; it isn't part of the
+      weekly runs.
     </p>
     <p>
       Since December 21, 2026, scoring is limited to a model version I've approved in SageMaker Model Registry. A SageMaker
@@ -46,8 +52,8 @@ const actions = [
       first postseason run), the two never differed by more than 2.2e-16, and the holdout scores matched exactly.
     </p>
     <p>
-      Drift and performance monitoring run after every scoring run. An alert means investigate, not retrain
-      automatically.
+      The pipeline checks for drift after every scoring run and checks performance as results come in. If a
+      check passes its limit, it emails an alert for human review. The model never retrains automatically.
     </p>
     <p>
       This is a demonstration project: forecasts are stored before kickoff, but the original publication dates
