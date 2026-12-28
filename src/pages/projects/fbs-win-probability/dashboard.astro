@@ -209,7 +209,7 @@ const api = import.meta.env.PUBLIC_FBS_API || fbs.api;
     const b = o.baseline;
     setField(
       'season-lede',
-      `${o.scored} of ${o.games} games scored so far. ${o.upcoming} upcoming, and ${o.unscored} could not be scored.`,
+      `${o.scored} of ${o.games} games scored so far. ${o.upcoming} upcoming, and ${o.unscored} not scored.`,
     );
     const strip = document.getElementById('season-metrics')!;
     strip.replaceChildren(
