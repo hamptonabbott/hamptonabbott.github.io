@@ -54,3 +54,52 @@
 @media(min-width:600px) {
   .dash-games th,.dash-games td { padding:12px 12px; }
 }
+
+/* Screen-reader-only text */
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+#dash-meta[hidden] { display:none; }
+
+/* By-week table: model and baseline side by side for each measure */
+.dash-windows { min-width:960px; font-size:14px; }
+.dash-windows th,.dash-windows td { padding:10px 8px; white-space:nowrap; }
+.dash-windows thead th[scope="colgroup"] { text-align:center; border-bottom:1px solid var(--line); padding-bottom:6px; }
+.dash-windows .dash-subhead th { font-size:12px; font-weight:600; color:var(--muted); padding-top:6px; }
+.dash-windows tbody td:nth-child(4),.dash-windows tbody td:nth-child(6),.dash-windows tbody td:nth-child(8),
+.dash-windows tbody td:nth-child(10) { border-left:1px solid var(--line); }
+
+/* Phone: one card per window instead of the wide table */
+.dash-windows-cards { display:none; }
+.week-card { border-top:1px solid var(--strong); padding:16px 0 8px; }
+.week-card.season { border-top:2px solid var(--ink); }
+.week-card h3 { font:500 22px/1.2 var(--serif); letter-spacing:-.02em; margin:0 0 4px; }
+.week-card.season h3 { color:var(--green); }
+.week-card-facts { color:var(--muted); font-size:13px; margin:0 0 8px; }
+.week-card-table { width:100%; border-collapse:collapse; font-size:14px; margin:0; }
+.week-card-table th,.week-card-table td { padding:7px 4px; text-align:right; border-bottom:1px solid var(--line); }
+.week-card-table thead th { font-size:12px; font-weight:600; color:var(--muted); }
+.week-card-table tbody th { text-align:left; font-weight:600; }
+@media(max-width:719px) {
+  .dash-windows-wide { display:none; }
+  .dash-windows-cards { display:block; margin:12px 0 8px; }
+}
+
+/* Games: labels only show in the stacked phone layout */
+.cell-label { display:none; }
+.dash-kickoff { white-space:nowrap; }
+@media(max-width:599px) {
+  .dash-week .scroll-hint { display:none; }
+  .dash-week .table-scroll { overflow:visible; }
+  .dash-games { min-width:0; width:100%; }
+  .dash-games thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .dash-games tbody,.dash-games tr { display:block; }
+  .dash-games tr { padding:12px 0; border-bottom:1px solid var(--line); }
+  .dash-games tbody th { display:block; padding:0 0 6px; min-width:0; font-size:15px; border:0; }
+  .dash-games td { display:grid; grid-template-columns:92px 1fr; gap:8px; padding:3px 0; border:0; text-align:left; white-space:normal; min-width:0; }
+  .dash-games .cell-label { display:block; color:var(--muted); font-size:12px; font-weight:600; padding-top:1px; }
+  .dash-games .dash-result > span:not(.cell-label) { grid-column:2; }
+  .dash-games .dash-result .tag { justify-self:start; }
+  .dash-games .dash-reason { margin-top:2px; }
+}
+.dash-windows .dash-subhead th:first-child { position:static; }
+.dash-windows tfoot td:nth-child(4),.dash-windows tfoot td:nth-child(6),.dash-windows tfoot td:nth-child(8),
+.dash-windows tfoot td:nth-child(10) { border-left:1px solid var(--line); }
