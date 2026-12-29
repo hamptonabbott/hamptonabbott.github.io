@@ -40,6 +40,9 @@ section[id],footer[id] { scroll-margin-top:104px; }
 .article section { padding-bottom:56px; }
 .article section + section { border-top:1px solid var(--strong); padding-top:28px; }
 .article h2 { margin-bottom:24px; }
+/* "Part 1 / Part 2" labels that sit above a numbered section. */
+.article .part-label { margin-bottom:16px; }
+.article section + .part-label { border-top:1px solid var(--strong); padding-top:28px; }
 .article h3 { margin:36px 0 16px; }
 .article p + p { margin-top:16px; }
 .article strong { font-weight:600; }
