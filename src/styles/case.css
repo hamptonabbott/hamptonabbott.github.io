@@ -13,6 +13,10 @@ section[id],footer[id] { scroll-margin-top:104px; }
 .project-meta > div { padding:12px 0; border-bottom:1px solid var(--line); display:grid; gap:4px; }
 .project-meta dt { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); }
 .project-meta dd { font-size:14px; font-weight:600; }
+.project-meta .meta-list { list-style:none; padding:0; margin:8px 0 0; display:grid; gap:4px; }
+.project-meta .meta-list li { position:relative; padding-left:16px; font-weight:400; }
+.project-meta .meta-list li::before { content:""; position:absolute; left:2px; top:.62em; width:6px; height:6px; border-radius:50%; background:var(--green); }
+.project-meta .meta-note { display:block; margin-top:8px; font-weight:400; color:var(--muted); }
 .metric-strip { display:grid; grid-template-columns:1fr 1fr; gap:24px 0; padding:28px 0; border-top:2px solid var(--ink); border-bottom:1px solid var(--strong); }
 .metric { padding-right:10px; min-width:0; }
 .metric:nth-child(even) { border-left:1px solid var(--line); padding-left:16px; }
