@@ -3,7 +3,7 @@ layout: post
 title: "Home-Field Advantage"
 subtitle: "Is the NFL's home edge real — and is it fading?"
 thumbnail: /assets/images/home-field-advantage/thumbnail.jpg
-image: /assets/images/home-field-advantage/thumbnail.jpg
+image: /assets/images/og-home-field-advantage.png
 description: "Exploratory analysis of 6,175 NFL regular-season games (2000–2023): home teams won 56.26% of games with a winner, by +2.23 points on average, and won less often in 2015–2023 than in 2000–2008."
 date: 2026-02-11
 ---
