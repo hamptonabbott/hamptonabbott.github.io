@@ -27,6 +27,11 @@
       "source": "/2026/:path*",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/2026/:path*/",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }

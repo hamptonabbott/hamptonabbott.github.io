@@ -9,7 +9,7 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/hamptonabbott',
   github: 'https://github.com/hamptonabbott',
   resume: '/assets/Hampton_Abbott_Resume.pdf',
-  ogImage: '/assets/images/og-preview.png',
+  ogImage: '/assets/images/og-hampton-abbott.png',
 };
 
 /**
