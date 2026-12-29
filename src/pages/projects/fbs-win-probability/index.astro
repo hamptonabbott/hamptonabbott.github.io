@@ -4,66 +4,333 @@ import CaseStudyFrame from '../../../components/CaseStudyFrame.astro';
 import AuthorFooter from '../../../components/AuthorFooter.astro';
 import { fbs } from '../../../data/site';
 import '../../../styles/case.css';
-import '../../../styles/prose.css';
+import '../../../styles/fbs-case.css';
 
 const live = fbs.status === 'live';
 const actions = [
   ...(fbs.dashboard ? [{ label: 'Live dashboard →', href: fbs.dashboard, primary: true }] : []),
   { label: 'Code ↗︎', href: fbs.code, primary: !fbs.dashboard },
 ];
+
+const toc = [
+  { slug: 'question', text: 'Question' },
+  { slug: 'data', text: 'Data' },
+  { slug: 'approach', text: 'Approach' },
+  { slug: 'results', text: 'Results' },
+  { slug: 'how-it-runs', text: 'How it runs' },
+  { slug: 'limitations', text: 'Limitations' },
+  { slug: 'next', text: "What I'd do next" },
+  { slug: 'links', text: 'Links' },
+];
+
+// Figure 1: calibration on the 2025 holdout. Fixed values from the calibration table in the
+// FBS repo's docs/model-card.md ("Observed 2025 Holdout Results"), rounded to one decimal.
+const calibration = [
+  { range: '0–10%', games: 2, forecast: 8.0, actual: 0.0 },
+  { range: '10–20%', games: 6, forecast: 17.0, actual: 33.3 },
+  { range: '20–30%', games: 34, forecast: 25.8, actual: 23.5 },
+  { range: '30–40%', games: 72, forecast: 36.0, actual: 29.2 },
+  { range: '40–50%', games: 118, forecast: 45.5, actual: 49.2 },
+  { range: '50–60%', games: 158, forecast: 54.9, actual: 50.6 },
+  { range: '60–70%', games: 154, forecast: 64.9, actual: 73.4 },
+  { range: '70–80%', games: 135, forecast: 75.2, actual: 77.0 },
+  { range: '80–90%', games: 59, forecast: 84.5, actual: 84.7 },
+  { range: '90–100%', games: 2, forecast: 93.5, actual: 100.0 },
+];
+// Chart geometry (SVG user units).
+const W = 420, H = 380, L = 56, R = 16, T = 16, B = 52;
+const pw = W - L - R, ph = H - T - B;
+const x = (v: number) => L + (v / 100) * pw;
+const y = (v: number) => T + ph - (v / 100) * ph;
+const radius = (n: number) => Math.max(3, Math.sqrt(n) * 1.05);
+const ticks = [0, 20, 40, 60, 80, 100];
 ---
 <Base
   title="FBS Win Probability Pipeline | Hampton Abbott"
   description="A serverless AWS pipeline that produces win probabilities for games between two FBS teams, weekly from Week 13 of the regular season and twice a week in the postseason, with strict pre-kickoff data controls."
 >
   <CaseStudyFrame
-    eyebrow="Sports analytics & engineering"
+    eyebrow="Sports forecasting · AWS pipeline"
     title="FBS Win Probability Pipeline"
-    intro="Can a prediction be trusted before kickoff?"
+    intro="Can a prediction be trusted before kickoff? This serverless AWS pipeline produces win probabilities for games between two FBS teams, weekly from Week 13 of the regular season and twice a week (Monday and Thursday) through the postseason."
     meta={[
-      { label: 'Ownership', value: 'Four-person course project · DTSC 3601/3602 · I designed and built the codebase' },
-      { label: 'Methods', value: 'Chronological splits · SHA-256 integrity checks · Drift monitoring · Home-win-rate baseline' },
-      { label: 'Tools', value: 'Python · scikit-learn · AWS (Lambda, Step Functions, S3, Athena, SageMaker)' },
+      {
+        label: 'Ownership',
+        value: 'Four-person course project, DTSC 3601/3602',
+        list: ['Hampton Abbott', 'Dharm Patel', 'Josh Livengood', 'Sarah Asianut Okwalinga'],
+        note: 'I designed and built the codebase.',
+      },
+      { label: 'Timeline', value: 'Fall 2026 – January 2027' },
+      { label: 'Tools', value: 'Python · scikit-learn · AWS (Lambda, Step Functions, EventBridge Scheduler, S3, Athena, SageMaker, CloudFormation)' },
+      { label: 'Data', value: 'College Football Data API · 2021–2026 seasons' },
       { label: 'Status', value: live ? 'Running live through the national championship' : 'Completed its first season' },
     ]}
+    metrics={[
+      { value: '66.5%', label: 'Accuracy on the 2025 holdout (baseline 59.2%)' },
+      { value: '0.211', label: 'Brier score (baseline 0.242; lower is better)' },
+      { value: '740', label: 'Holdout games the model never trained on' },
+      { value: '3', label: "Model inputs: last season's results and home field" },
+    ]}
     actions={actions}
-    toc={[]}
+    toc={toc}
     crumb="FBS Win Probability Pipeline"
+    prose={false}
   >
-    <p>
-      A serverless AWS pipeline that produces win probabilities for games between two FBS teams, weekly from Week 13 of the regular season and twice a week (Monday and Thursday) through the postseason.
-      Versioned data snapshots with SHA-256 integrity checks, chronological splits and strict pre-kickoff
-      data cutoffs keep every prediction tied to information available before the game.
-    </p>
-    <p>
-      The first live forecasts, in Week 13, were started by hand. Since Week 14, EventBridge Scheduler has
-      started the forecast runs on its own, and Step Functions coordinates the Lambda jobs that capture data and
-      score games. Since mid-December, a separate daily job has collected final scores and graded the forecasts.
-      Data lives in a private S3 bucket, CloudWatch alarms email an alert through SNS when a run fails or errors,
-      and everything is deployed with CloudFormation.
-    </p>
-    <p>
-      Athena was used once, to build and cross-check the historical training features; it isn't part of the
-      weekly runs.
-    </p>
-    <p>
-      Since December 21, 2026, scoring is limited to a model version I've approved in SageMaker Model Registry. A SageMaker
-      training job independently reproduced the model: across 776 predictions (the 740-game holdout plus the
-      first postseason run), the two never differed by more than 2.2e-16, and the holdout scores matched exactly.
-    </p>
-    <p>
-      The pipeline checks for drift after every scoring run and checks performance as results come in. If a
-      check passes its limit, it emails an alert for human review. The model never retrains automatically.
-    </p>
-    <p>
-      This is a demonstration project: forecasts are stored before kickoff, but the original publication dates
-      of the historical data can't be verified.
-    </p>
-    <p>
-      <a href="/projects/fbs-win-probability/dashboard/">Live dashboard</a>: every forecast since Week 13, scored
-      against final results.
-    </p>
-    <p class="placeholder">[Full case study: publishes January 8–15. Final season numbers: January 26–28.]</p>
+    <aside slot="summary" class="executive" aria-labelledby="executive-title">
+      <p class="eyebrow">Executive summary</p>
+      <h2 id="executive-title">A simple model beat the baseline on a season it had never seen.</h2>
+      <p class="summary">
+        With only three inputs, the model picked <strong>66.5%</strong> of winners in the 2025 season, compared with
+        <strong>59.2%</strong> for a baseline that always favors the home team. Its probabilities were better too, not
+        only its picks. The larger job was the system around the model: it saves forecasts before kickoff, grades them
+        against final scores, and asks a person to look when something changes. Running it live also exposed two
+        problems, and I fixed both.
+      </p>
+    </aside>
+
+    <section id="question" aria-labelledby="question-title">
+      <h2 id="question-title"><span class="section-index">01</span>Question</h2>
+      <p class="question">Can a small, automated system make college football forecasts that people can check?</p>
+      <p>
+        A forecast is easy to doubt if nobody can tell when it was made or what it was based on. I wanted each one to be
+        stored before kickoff, built only from information collected by then, and graded afterward by a rule that
+        doesn't change with the result.
+      </p>
+      <p>
+        That made this an engineering project as much as a modeling one. I kept the model simple so I could focus on the
+        timing, the checks and the automation around it.
+      </p>
+    </section>
+
+    <section id="data" aria-labelledby="data-title">
+      <h2 id="data-title"><span class="section-index">02</span>Data</h2>
+      <p>
+        Game schedules and scores come from the College Football Data API. I kept games between two teams in the FBS
+        (Football Bowl Subdivision), the top level of college football. Each response is saved exactly as it arrived,
+        along with a SHA-256 hash, a digital fingerprint that shows if the file ever changes.
+      </p>
+      <table class="fbs-table">
+        <caption>Table 1. How the seasons were split</caption>
+        <thead>
+          <tr><th scope="col">Season</th><th scope="col">Role</th><th scope="col" class="num">Games</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">2021</th><td>Team history only</td><td class="num">–</td></tr>
+          <tr><th scope="row">2022–2024</th><td>Training</td><td class="num">2,194</td></tr>
+          <tr><th scope="row">2025</th><td>Holdout test</td><td class="num">740</td></tr>
+        </tbody>
+      </table>
+      <p>
+        A holdout is data set aside for testing. I split by season rather than at random, so the model always learned
+        from earlier seasons and was tested on a later one.
+      </p>
+      <p>
+        The model compares two teams using last season's results, so both teams need FBS history from that season.
+        Without it, the game is left out instead of being given a guess. That removed 43 games from training and 22 from
+        the holdout.
+      </p>
+      <table class="fbs-table">
+        <caption>Table 2. The three model inputs</caption>
+        <thead>
+          <tr><th scope="col">Input</th><th scope="col">Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Win percentage difference</th><td>Home team minus away team, last season</td></tr>
+          <tr><th scope="row">Scoring margin difference</th><td>Home team minus away team, average points per game last season</td></tr>
+          <tr><th scope="row">Home field</th><td>1 for a home game, 0 at a neutral site</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="approach" aria-labelledby="approach-title">
+      <h2 id="approach-title"><span class="section-index">03</span>Approach</h2>
+      <ol class="method-list">
+        <li><span class="step">01</span><div><strong>Collect and preserve the data</strong><p>The pipeline requests the schedule, stores the original response and records when it arrived. Later steps check the file's hash before using it.</p></div></li>
+        <li><span class="step">02</span><div><strong>Build features from the past only</strong><p>Two of the three inputs summarize last season, and the third is home field. Athena was used once, to build and cross-check the historical training features; it isn't part of the weekly runs.</p></div></li>
+        <li><span class="step">03</span><div><strong>Train a simple model</strong><p>I used logistic regression, which turns the three inputs into a probability that the home team wins. It uses fixed settings, with no tuning.</p></div></li>
+        <li><span class="step">04</span><div><strong>Compare it with a baseline</strong><p>The baseline gives every matchup the same 58.3% home-win chance, the rate in the training seasons, so it always picks the home team. A model that can't beat that isn't adding much.</p></div></li>
+        <li><span class="step">05</span><div><strong>Score the probabilities, not only the picks</strong><p>Accuracy counts correct winners. The Brier score is the average squared gap between the forecast and the result. Log loss penalizes confident misses more heavily. For both, lower is better.</p></div></li>
+        <li><span class="step">06</span><div><strong>Approve the model before it runs</strong><p>Since December 21, 2026, scoring is limited to a model version I've approved in SageMaker Model Registry. A SageMaker training job independently reproduced the model: across 776 predictions (the 740-game holdout plus the first postseason run), the two never differed by more than 2.2e-16, and the holdout scores matched exactly.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="results" aria-labelledby="results-title">
+      <h2 id="results-title"><span class="section-index">04</span>Results</h2>
+
+      <h3>The model beat the baseline on the 2025 holdout.</h3>
+      <p>It did better on all three measures, and I changed nothing after seeing the results.</p>
+      <table class="fbs-table">
+        <caption>Table 3. Results on the 2025 holdout (740 games)</caption>
+        <thead>
+          <tr><th scope="col">Measure</th><th scope="col" class="num">Model</th><th scope="col" class="num">Baseline</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Accuracy (higher is better)</th><td class="num"><strong>66.5%</strong></td><td class="num">59.2%</td></tr>
+          <tr><th scope="row">Brier score (lower is better)</th><td class="num"><strong>0.211</strong></td><td class="num">0.242</td></tr>
+          <tr><th scope="row">Log loss (lower is better)</th><td class="num"><strong>0.610</strong></td><td class="num">0.676</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Its probabilities mostly matched what happened.</h3>
+      <p>
+        I grouped the holdout games by the model's forecast and compared each group with its actual results. When the
+        model gave the home team an 80–90% chance, the average forecast was 84.5% and the home team won 84.7% of the
+        time. The match was looser in the middle: in the 60–70% group, the average forecast was 64.9% and home teams won
+        73.4%.
+      </p>
+      <figure class="chart fbs-calibration">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="cal-title cal-desc">
+          <title id="cal-title">Average forecast and actual home-win rate, 2025 holdout</title>
+          <desc id="cal-desc">Ten groups of holdout games by forecast. Most groups sit close to the dashed line where forecast equals outcome; the 60–70% group won more often than forecast. The full values are in the table below the chart.</desc>
+          {ticks.map((t) => (
+            <g>
+              <line class="grid" x1={x(0)} x2={x(100)} y1={y(t)} y2={y(t)} />
+              <text class="tick" x={L - 8} y={y(t) + 4} text-anchor="end">{t}%</text>
+              <text class="tick" x={x(t)} y={T + ph + 20} text-anchor="middle">{t}%</text>
+            </g>
+          ))}
+          <line class="axis" x1={x(0)} x2={x(100)} y1={y(0)} y2={y(0)} />
+          <line class="axis" x1={x(0)} x2={x(0)} y1={y(0)} y2={y(100)} />
+          <line class="diagonal" x1={x(0)} y1={y(0)} x2={x(100)} y2={y(100)} />
+          {calibration.map((c) => (
+            <circle class={c.games <= 6 ? 'point small' : 'point'} cx={x(c.forecast)} cy={y(c.actual)} r={radius(c.games)} />
+          ))}
+          <text class="axis-label" x={L + pw / 2} y={H - 8} text-anchor="middle">Average forecast for the home team</text>
+          <text class="axis-label" transform={`translate(14 ${T + ph / 2}) rotate(-90)`} text-anchor="middle">Actual home-win rate</text>
+        </svg>
+        <figcaption>
+          <strong>Figure 1. Average forecast and actual home-win rate, 2025 holdout.</strong> Each dot is a group of games,
+          sized by how many games it holds; the dashed line marks a perfect match. The lowest two groups and the highest
+          one have only 2 to 6 games each, so they say little, and are shown faded.
+        </figcaption>
+        <details class="chart-data">
+          <summary>Show the data</summary>
+          <div class="table-scroll" role="region" aria-label="Calibration data" tabindex="0">
+          <table class="fbs-table compact">
+            <caption class="sr-only">Calibration on the 2025 holdout</caption>
+            <thead>
+              <tr><th scope="col">Forecast range</th><th scope="col" class="num">Games</th><th scope="col" class="num">Average forecast</th><th scope="col" class="num">Home team won</th></tr>
+            </thead>
+            <tbody>
+              {calibration.map((c) => (
+                <tr><th scope="row">{c.range}</th><td class="num">{c.games}</td><td class="num">{c.forecast.toFixed(1)}%</td><td class="num">{c.actual.toFixed(1)}%</td></tr>
+              ))}
+            </tbody>
+          </table>
+          </div>
+        </details>
+      </figure>
+
+      <h3>Last season's scoring margin did most of the work.</h3>
+      <p>
+        With the inputs put on the same scale, scoring margin had a weight of 0.790, compared with 0.066 for home field
+        and −0.036 for win percentage. Teams with better margins also tend to win more, so the two overlap, and win
+        percentage added little once margin was included. These weights show associations, not causes.
+      </p>
+
+      <h3>The live season is still being graded.</h3>
+      <p>
+        The model started strongly in Week 13, but the baseline has picked more winners since then. That fits a known
+        limit: the model relies on last season and doesn't learn from the current one. The
+        <a href="/projects/fbs-win-probability/dashboard/">live dashboard</a> has the current scores.
+      </p>
+    </section>
+
+    <section id="how-it-runs" aria-labelledby="how-title">
+      <h2 id="how-title"><span class="section-index">05</span>How it runs</h2>
+      <p>
+        The first live forecasts, in Week 13, were started by hand. Since Week 14, EventBridge Scheduler has started the
+        forecast runs on its own, and Step Functions coordinates the Lambda jobs that capture data and score games. Since
+        mid-December, a separate daily job has collected final scores and graded the forecasts. Data lives in a private
+        S3 bucket, CloudWatch alarms email an alert through SNS when a run fails or errors, and everything is deployed
+        with CloudFormation.
+      </p>
+
+      <figure class="chart flow-figure" aria-labelledby="flow-caption">
+        <div class="flow">
+          <p class="flow-head" style="grid-area:1/1">Forecast</p>
+          <p class="flow-head" style="grid-area:1/2">Grade</p>
+          <div class="flow-box start" style="grid-area:2/1"><strong>Forecast schedule</strong><span>EventBridge Scheduler</span></div>
+          <div class="flow-box start" style="grid-area:2/2"><strong>Daily schedule</strong><span>EventBridge Scheduler</span></div>
+          <span class="flow-arrow" style="grid-area:3/1" aria-hidden="true"></span>
+          <span class="flow-arrow" style="grid-area:3/2/6/3" aria-hidden="true"></span>
+          <div class="flow-box" style="grid-area:4/1"><strong>Planner</strong><span>Lambda. Requires one approved model version</span></div>
+          <span class="flow-arrow" style="grid-area:5/1" aria-hidden="true"></span>
+          <div class="flow-box" style="grid-area:6/1"><strong>Forecast run</strong><span>Step Functions + Lambda</span></div>
+          <div class="flow-box" style="grid-area:6/2"><strong>Score results</strong><span>Lambda</span></div>
+          <span class="flow-arrow" style="grid-area:7/1" aria-hidden="true"></span>
+          <span class="flow-arrow" style="grid-area:7/2" aria-hidden="true"></span>
+          <div class="flow-box" style="grid-area:8/1/9/3"><strong>Collect game data</strong><span>Lambda + College Football Data API</span></div>
+          <span class="flow-arrow" style="grid-area:9/1/10/3" aria-hidden="true"></span>
+          <span class="flow-rail left" style="grid-area:6/1/11/2" aria-hidden="true"></span>
+          <span class="flow-rail right" style="grid-area:6/2/11/3" aria-hidden="true"></span>
+          <div class="flow-box store" style="grid-area:10/1/11/3"><strong>Private S3 bucket</strong><span>Game data, forecasts and results</span></div>
+          <span class="flow-arrow" style="grid-area:11/1" aria-hidden="true"></span>
+          <span class="flow-arrow" style="grid-area:11/2" aria-hidden="true"></span>
+          <div class="flow-box" style="grid-area:12/1"><strong>Read-only API</strong><span>API Gateway + Lambda</span></div>
+          <div class="flow-box" style="grid-area:12/2"><strong>Checks and alerts</strong><span>Lambda + SNS email</span></div>
+        </div>
+        <figcaption id="flow-caption">
+          <strong>Figure 2. How the pipeline works.</strong> One path makes the forecasts, and the other grades them. Both
+          save to the same private storage.
+        </figcaption>
+      </figure>
+
+      <p>
+        The pipeline checks for drift after every scoring run and checks performance as results come in. Drift means the
+        new games look different from the ones the model learned from. If a check passes its limit, it emails an alert
+        for human review. The model never retrains automatically. Both checks wait for at least 30 games, because a
+        smaller group can mislead.
+      </p>
+
+      <h3>Some morning data requests timed out, so I moved the schedule.</h3>
+      <p>
+        Requests that started on the hour between 7 and 9 AM Eastern took 13 to 30 seconds, and four timed out.
+        Afternoon and evening requests took about half a second. I moved the forecast and grading jobs to the early
+        afternoon, then added one automatic retry for a failed request.
+      </p>
+
+      <h3>One warning was a false alarm, so I fixed the rule behind it.</h3>
+      <p>
+        A data check warns me when more than 20% of games can't be forecast. During bowl season, it was counting games
+        that had already been played. On December 24, that made the rate 19 of 44, or 43.2%. Leaving out finished games
+        made it 1 of 26, or 3.8%. I corrected the calculation and kept the 20% limit, because raising the limit could have
+        hidden a real problem.
+      </p>
+    </section>
+
+    <section id="limitations" aria-labelledby="limitations-title">
+      <h2 id="limitations-title"><span class="section-index">06</span>Limitations</h2>
+      <div class="note warning">
+        <p>
+          <strong>This is a demonstration project:</strong> forecasts are stored before kickoff, but the original
+          publication dates of the historical data can't be verified.
+        </p>
+      </div>
+      <ul class="driver-list">
+        <li><strong>It doesn't see the current season.</strong> Injuries, transfers, coaching changes and current form aren't in the model.</li>
+        <li><strong>Some games can't be forecast.</strong> A team without FBS results from last season has no history to compare.</li>
+        <li><strong>The holdout is one season.</strong> A strong 2025 result doesn't guarantee the same in another year, and I didn't calculate uncertainty ranges.</li>
+        <li><strong>The baseline is a low bar.</strong> Beating a home-team pick shows the model learned something. It doesn't show how it compares with stronger forecasting systems.</li>
+      </ul>
+    </section>
+
+    <section id="next" aria-labelledby="next-title">
+      <h2 id="next-title"><span class="section-index">07</span>What I'd do next</h2>
+      <ol class="method-list">
+        <li><span class="step">01</span><div><strong>Add current-season results</strong><p>Test inputs built only from games finished before each forecast, since relying on last season is the model's clearest weakness.</p></div></li>
+        <li><span class="step">02</span><div><strong>Use a separate validation season</strong><p>Choose between models on one season and save another for a single final check, instead of tuning on 2025.</p></div></li>
+        <li><span class="step">03</span><div><strong>Show the uncertainty</strong><p>Add ranges around the scores, and compare results by time of season and type of team.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="links" aria-labelledby="links-title">
+      <h2 id="links-title"><span class="section-index">08</span>Links</h2>
+      <ul class="resources">
+        <li><a href="/projects/fbs-win-probability/dashboard/">Live dashboard <span class="arrow" aria-hidden="true">→</span></a></li>
+        <li><a href={fbs.code} rel="noopener">Project code <span class="arrow" aria-hidden="true">↗︎</span></a></li>
+      </ul>
+    </section>
   </CaseStudyFrame>
   <AuthorFooter />
 </Base>

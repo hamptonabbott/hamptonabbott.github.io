@@ -37,7 +37,11 @@ const external = (href: string) => href.startsWith('http');
   </div>
   <dl class="project-meta">
     {meta.map((m) => (
-      <div><dt>{m.label}</dt><dd>{m.value}</dd></div>
+      <div><dt>{m.label}</dt><dd>
+        {m.value}
+        {m.list && <ul class="meta-list">{m.list.map((item) => <li>{item}</li>)}</ul>}
+        {m.note && <span class="meta-note">{m.note}</span>}
+      </dd></div>
     ))}
   </dl>
 </header>

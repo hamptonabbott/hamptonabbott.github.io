@@ -4,7 +4,14 @@
 import { links } from './site';
 
 export interface Metric { value: string; label: string }
-export interface MetaRow { label: string; value: string }
+export interface MetaRow {
+  label: string;
+  value: string;
+  /** Optional short list under the value, one item per line (e.g. team members). */
+  list?: string[];
+  /** Optional secondary line, shown in muted text. */
+  note?: string;
+}
 export interface Action { label: string; href: string; primary?: boolean }
 
 export interface CaseStudyConfig {
