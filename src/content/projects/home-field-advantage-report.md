@@ -96,13 +96,16 @@ Three views were used to characterize the effect:
 **Overall effect.** Across 6,175 regular-season games, home teams won **56.26%** of the 6,161 that had a winner, with a
 mean home margin of **+2.23** points (mean home score 23.17; mean away score 20.94).
 
-**Trend over time.** The advantage has narrowed:
+**Trend over time.** The later period averages lower than the earlier one:
 
 | Period | Home win rate |
 |---|---|
 | 2000–2008 | 57.03% |
 | 2015–2023 | 54.84% |
 | Change | −2.19 pts |
+
+Most of that drop is recent. The average season was about 57.1% from 2000 to 2018 and 53.0% from 2019 to
+2023, a five-season stretch that includes 2020.
 
 **Extremes.** The lowest season in the sample is **2020 at 49.80%** — the only season home teams did
 not win a majority — and the highest is **2003 at 61.33%**. Home win rate rebounds somewhat after
@@ -113,7 +116,7 @@ not win a majority — and the highest is **2003 at 61.33%**. Home win rate rebo
 ## 6. Interpretation and limitations
 
 The defensible conclusion is narrow: home-field advantage still exists across this period but
-appears weaker than it was in the early 2000s. The data supports a *trend*, not a cause. It would be
+has been weaker since 2019 than in earlier seasons. The data supports a *trend*, not a cause. It would be
 misleading to claim the advantage is gone, that crowd noise is the sole driver, or that this
 analysis establishes causation.
 

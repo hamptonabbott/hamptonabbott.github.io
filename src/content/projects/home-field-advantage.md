@@ -24,22 +24,36 @@ Home-field advantage is real. Of the 6,161 games that had a winner (14 ended in 
 **56.26%**, and across all 6,175 games they outscored visitors by an average of **+2.23 points**. Over six thousand games, a six-point edge on a
 coin flip isn't noise — it's a genuine pattern.
 
-But it's shrinking.
+But it has slipped in recent seasons.
 
-## The edge is fading
+## The edge dropped after 2018
 
-![Home win rate by season, 2000–2023](/assets/images/home-field-advantage/home_win_trend.png)
+<figure>
+<picture>
+<source media="(max-width: 600px)" srcset="/assets/images/home-field-advantage/home_win_trend-phone.png" width="1080" height="1020" />
+<img src="/assets/images/home-field-advantage/home_win_trend.png" width="1520" height="860" alt="Line chart of NFL home win rate by season, 2000 to 2023. Most seasons fall between 53% and 60%. The high is 61.3% in 2003 and the low is 49.8% in 2020, the only season below 50%." />
+</picture>
+<figcaption>Home win rate by regular season, 2000–2023. The scale starts near 48%, not zero.</figcaption>
+</figure>
 
-Year to year, home win rate bounces around a lot. The long-run direction is what matters, and it
-points down:
+Year to year, home win rate bounces around a lot. Comparing nine-season averages, home teams have won less often lately:
 
 - **2000–2008 average:** 57.03%
 - **2015–2023 average:** 54.84%
 - **The drop:** 2.19 percentage points
 
-A five-year rolling average strips out the season-to-season noise and makes the slide easier to see.
+A five-year rolling average strips out the season-to-season noise and shows when the drop happened.
 
-![Five-year rolling average of home win rate](/assets/images/home-field-advantage/rolling_avg.png)
+<figure>
+<picture>
+<source media="(max-width: 600px)" srcset="/assets/images/home-field-advantage/rolling_avg-phone.png" width="1080" height="1020" />
+<img src="/assets/images/home-field-advantage/rolling_avg.png" width="1520" height="860" alt="Line chart of the five-year rolling average of home win rate over the season-by-season rate. The average stays near 57% from the mid-2000s through 2018, then falls each season to 53.0% in 2023." />
+</picture>
+<figcaption>Five-year rolling average, 2000–2023. The first four points average only the seasons available so far. The scale starts near 48%, not zero.</figcaption>
+</figure>
+
+Most of the drop is recent: home teams averaged about 57.1% from 2000 to 2018 and 53.0% from 2019 to
+2023. That second stretch is only five seasons, and it includes 2020.
 
 I used a five-year window on purpose: two or three years still jumps around enough to make ordinary
 swings look like real trend breaks, while a very long window hides genuine shifts. Five years is the
@@ -57,14 +71,21 @@ to the early-2000s norm.
 
 A win is binary, so it hides *how much* home teams win by. The scoring margin fills that in.
 
-![Distribution of home scoring margin](/assets/images/home-field-advantage/margin_distribution.png)
+<figure>
+<picture>
+<source media="(max-width: 600px)" srcset="/assets/images/home-field-advantage/margin_distribution-phone.png" width="1080" height="1020" />
+<img src="/assets/images/home-field-advantage/margin_distribution.png" width="1520" height="860" alt="Bar chart of games by winning margin. Visitors won 2,695 games and home teams won 3,466. Close games are the most common on both sides, and home wins outnumber visitor wins at most margins." />
+</picture>
+<figcaption>Games by winning margin, in three-point groups. The 14 ties are not shown.</figcaption>
+</figure>
 
 Home teams don't only win more often — they carry a positive average margin of **+2.23 points**
 (23.17 scored to 20.94 allowed). The advantage shows up in the scoreboard, not just the win column.
 
 ## What I can — and can't — say
 
-The honest read: home-field advantage still exists, but it's weaker than it was twenty years ago.
+The honest read: home-field advantage still exists, but it has been weaker since 2019 than it was
+in the two decades before.
 What the data *doesn't* support is the bigger claims — that the edge is gone, that crowd noise is the
 sole cause, or that any of this proves causation. The dataset has no attendance, travel, injury, or
 team-strength controls, so it can describe the trend without explaining why it's happening.
