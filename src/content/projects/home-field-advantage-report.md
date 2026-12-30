@@ -142,3 +142,5 @@ formal statistical test rather than period averages.
 and as a teaching aid during web development (explaining concepts, troubleshooting). It was not used
 to design, generate, or compose the core analytical, technical, or conceptual work; all primary
 ideas, decisions, and outcomes are the author's own.
+Claude was later used to redraw the charts and to help revise how the timing of the decline is
+described.
