@@ -2,7 +2,11 @@
 
 Personal portfolio of Hampton Abbott: data, business and sports analytics.
 
-## v2 site (Astro, deployed on Vercel)
+**Live site:** https://hamptonabbott.com
+
+Built with [Astro](https://astro.build) and hosted on Vercel. Every merge to `main` publishes the site.
+
+## Run it locally
 
 ```bash
 npm install
@@ -10,24 +14,17 @@ npm run dev      # local preview at http://localhost:4321
 npm run build    # static build into dist/
 ```
 
+## Where things are
+
 | Where | What |
 |---|---|
 | `src/pages/index.astro` | Homepage |
-| `src/pages/projects/credit-risk.astro` | Credit-Risk case study (hand-built page) |
-| `src/pages/projects/teamora.astro` | Teamora: app (Part 2) + Birds of a Feather research (Part 1) |
-| `src/pages/projects/fbs-win-probability.astro` | FBS pipeline (full case study due Jan 8–15) |
+| `src/pages/projects/` | Project index, case studies and the FBS dashboard |
 | `src/pages/projects/[slug].astro` + `src/content/projects/*.md` | Markdown case studies and technical reports |
-| `src/data/site.ts` | Links, résumé path, **FBS status switch** (`live` → `complete` on Jan 26) |
+| `src/data/site.ts` | Links, résumé path and FBS season status |
 | `src/data/caseStudies.ts` | Header, metrics and links for the Markdown case studies |
-| `src/styles/` | `base.css` (design system), `home.css`, `case.css`, `prose.css` |
-| `public/` | Résumé PDF, images, favicon |
-| `vercel.json` | Trailing slashes and redirects for retired URLs |
+| `src/styles/` | Design system and page styles |
+| `public/` | Résumé PDF, images and icons |
+| `vercel.json` | Redirects for retired addresses, and caching |
 
-Unfinished content renders in red italics (`.placeholder`) so it can't ship unnoticed.
-Search the code for `placeholder` before launch.
-
-## Legacy Jekyll site
-
-The files at the repo root (`index.html`, `_layouts/`, `_includes/`, `_posts/`, `projects/`, `assets/`, etc.)
-are the current GitHub Pages site. They are left untouched on this branch and are not used by the Astro build.
-Remove them only after the v2 site is live on Vercel.
+The previous Jekyll version of the site is saved in the `v1-archive` branch.
